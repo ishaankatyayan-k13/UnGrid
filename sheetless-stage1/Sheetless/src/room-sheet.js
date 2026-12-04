@@ -188,13 +188,15 @@ export function sharedSheet(root, act, notice, sendView) {
     }
   };
   function capture() {
+    const cs = getComputedStyle(root);
+    const tok = (n, f) => cs.getPropertyValue(n).trim() || f;
     const ctx = canvas.getContext("2d"),
       first = cells.get(selection)?.parentNode.rowIndex || 1,
       start = Math.max(0, first - 8);
-    ctx.fillStyle = "#f5f8f5";
+    ctx.fillStyle = tok("--bg", "#f4f6f4");
     ctx.fillRect(0, 0, 1280, 720);
-    ctx.fillStyle = "#145443";
-    ctx.font = "bold 28px system-ui";
+    ctx.fillStyle = tok("--primary", "#17583f");
+    ctx.font = "bold 28px " + tok("--font-body", "system-ui");
     ctx.fillText(snap.title, 24, 44);
     const rows = snap.cells.slice(start, start + 17),
       col = Math.max(0, (cells.get(selection)?.cellIndex || 1) - 4),
@@ -203,10 +205,10 @@ export function sharedSheet(root, act, notice, sendView) {
       row.slice(col, col + 8).forEach((v, j) => {
         const x = 15 + j * w,
           y = 62 + i * 37;
-        ctx.strokeStyle = "#bbcfc4";
+        ctx.strokeStyle = tok("--border", "#c9d6cd");
         ctx.strokeRect(x, y, w, 37);
-        ctx.fillStyle = "#19382f";
-        ctx.font = "17px system-ui";
+        ctx.fillStyle = tok("--text", "#152622");
+        ctx.font = "17px " + tok("--font-body", "system-ui");
         ctx.fillText(v, x + 5, y + 24, w - 10);
       }),
     );

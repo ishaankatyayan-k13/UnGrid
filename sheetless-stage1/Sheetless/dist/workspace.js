@@ -25,6 +25,13 @@
   function localApi(path, data) {
     if (path === 'me') return { name: 'Local workspace', local: true, staticMode: true };
     if (path === 'config') return { model: false };
+    if (path === 'preferences') {
+      if (data === undefined) {
+        try { return { preferences: JSON.parse(localStorage.getItem('sheetless-appearance-v1') || 'null') }; }
+        catch { return { preferences: null }; }
+      }
+      return { ok: true };
+    }
     if (path === 'library' && data === undefined) {
       return readLibrary()
         .map(({ id, kind, title, time }) => ({ id, kind, title, time }))
@@ -159,7 +166,7 @@
         body: JSON.stringify(data)
       });
     } catch {
-      if (backendState === null) {
+      if (backendState === null && !document.documentElement.dataset.account) {
         backendState = false;
         return localApi(path, data);
       }
@@ -167,6 +174,7 @@
     }
     const ct = r.headers.get('content-type') || '';
     if (!ct.includes('application/json')) {
+        if (document.documentElement.dataset.account) throw Error('Reconnect and sign in to continue.');
       backendState = false;
       return localApi(path, data);
     }
@@ -278,36 +286,14 @@ api('me').then(user => {
   $('accountName').textContent = user.name;
   if (!user.staticMode) {
     api('config').then(c => { modelEnabled = c.model === true; }).catch(() => {});
+    window.SheetlessAppearance?.syncFromServer();
   }
 }).catch(() => { $('accountName').textContent = 'Local workspace'; });
 
-function setAppearance(type, value) {
-  if (type === 'theme') document.documentElement.dataset.theme = value;
-  else document.documentElement.dataset.font = value;
+window.SheetlessAppearance?.bindTriggers();
+if ($('appearance')) {
+  $('appearance').onclick = () => window.SheetlessAppearance?.openDrawer($('appearance'));
 }
-for (const type of ['theme', 'font']) {
-  setAppearance(type, localStorage.getItem('sheetless-' + type) || (type === 'theme' ? 'forest' : 'sans'));
-}
-$('appearance').onclick = () => {
-  openDialog('Workspace appearance');
-  for (const [type, options] of [['theme', [['Forest light', 'forest'], ['Midnight dark', 'midnight']]], ['font', [['System sans', 'sans'], ['Editorial serif', 'serif']]]]) {
-    body.append(el('h3', type === 'font' ? 'Typeface' : 'Theme'));
-    const list = el('div', undefined, 'line');
-    const current = localStorage.getItem('sheetless-' + type) || (type === 'theme' ? 'forest' : 'sans');
-    for (const [label, value] of options) {
-      const b = button(label, () => {
-        setAppearance(type, value);
-        localStorage.setItem('sheetless-' + type, value);
-        list.querySelectorAll('button').forEach(btn => btn.classList.remove('primary'));
-        b.classList.add('primary');
-        notice(label + ' selected.');
-      }, current === value ? 'primary' : 'button');
-      list.append(b);
-    }
-    body.append(list);
-  }
-  actions.append(button('Done', close, 'primary'));
-};
 $('voice').onclick = () => {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Speech) {

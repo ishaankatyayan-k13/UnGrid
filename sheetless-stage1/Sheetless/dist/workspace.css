@@ -1,10 +1,10 @@
 .field, .line input, select {
   display: block;
-  border: 1px solid #9bafa4;
-  border-radius: 7px;
-  padding: 8px 11px;
-  background: var(--surface, #ffffff);
-  color: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm, 8px);
+  padding: var(--control-pad, 8px 11px);
+  background: var(--surface);
+  color: var(--text);
   min-width: 0;
 }
 .choiceList {
@@ -28,9 +28,10 @@
 .line textarea { width: 100%; }
 
 .roomFrame {
-  background: #102921;
-  color: #f0f7ef;
-  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
   padding: 16px;
 }
 .tiles {
@@ -39,16 +40,16 @@
   gap: 10px;
 }
 .tile {
-  background: #224737;
-  border: 1px solid #41644e;
-  border-radius: 9px;
-  aspect-ratio: 16/10;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  aspect-ratio: 16 / 10;
   position: relative;
   overflow: hidden;
   display: grid;
   place-items: center;
 }
-.tile .initial { font-size: 34px; color: #d2e7c9; }
+.tile .initial { font-size: 34px; color: var(--primary); }
 .tile video {
   position: absolute;
   width: 100%;
@@ -61,10 +62,10 @@
   position: absolute;
   bottom: 8px;
   left: 9px;
-  color: #ffffff;
-  background: #102921da;
+  color: var(--on-primary);
+  background: color-mix(in srgb, var(--primary) 88%, black 12%);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 13px;
   margin: 0;
 }
@@ -77,12 +78,12 @@
   overflow-wrap: anywhere;
 }
 .annotation {
-  background: #f1f4da;
-  color: #364421;
-  border-left: 3px solid #9aab44;
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-left: 3px solid var(--warning);
   padding: 9px 12px;
   margin: 12px 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm, 8px);
 }
 .roomControls {
   display: flex;
@@ -91,44 +92,4 @@
   margin: 12px 0;
 }
 .roomControls button { white-space: normal; }
-.roomMeta { font-size: 14px; }
-
-html[data-font=serif] body {
-  font-family: Georgia, "Times New Roman", serif;
-}
-html[data-theme=midnight] {
-  color-scheme: dark;
-  --surface: #1f2e30;
-  --paper: #192628;
-  --pale: #223436;
-  --line: #3c544b;
-  --ink: #d5efdd;
-}
-html[data-theme=midnight] body {
-  background: var(--paper);
-  color: #e3efea;
-}
-html[data-theme=midnight] :is(dialog, .button, .close, .field, select, textarea) {
-  background: var(--surface);
-  color: #e4eee7;
-  border-color: #4b655a;
-}
-html[data-theme=midnight] .button:hover:not(:disabled),
-html[data-theme=midnight] .close:hover:not(:disabled) {
-  background: #2b403c;
-}
-html[data-theme=midnight] .primary {
-  background: #23744f;
-  border-color: #2c8a60;
-  color: #ffffff;
-}
-html[data-theme=midnight] .primary:hover:not(:disabled) {
-  background: #2b8a60;
-}
-html[data-theme=midnight] :is(.type, .log small) { color: #b2cbbe; }
-html[data-theme=midnight] .pill { background: #1e4b36; color: #b9f0cd; }
-html[data-theme=midnight] .pill.pending { background: #4c3b16; color: #f6d58e; }
-html[data-theme=midnight] .pill.refunded { background: #4a273c; color: #f1bfd8; }
-html[data-theme=midnight] .err { color: #ff9c8e; }
-html[data-theme=midnight] input::placeholder,
-html[data-theme=midnight] textarea::placeholder { color: #9cb6aa; }
+.roomMeta { font-size: 14px; color: var(--text-muted); }

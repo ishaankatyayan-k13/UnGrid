@@ -1,5 +1,5 @@
 const database=()=>new Promise((resolve,reject)=>{
- const req=indexedDB.open('sheetless-business',1);
+ const req=indexedDB.open(document.documentElement.dataset.account ? 'sheetless-business-' + document.documentElement.dataset.account : 'sheetless-business',1);
  req.onupgradeneeded=()=>req.result.createObjectStore('workspace');
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
 });

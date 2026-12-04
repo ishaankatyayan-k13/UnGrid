@@ -73,7 +73,10 @@ function fillGrid(table, s, start, end) {
   if (!s.rows.length) {
     const td = body.insertRow().insertCell();
     td.colSpan = s.headers.length + 1;
-    td.textContent = 'No rows in this view.';
+    const box = el('div', undefined, 'emptyState');
+    box.innerHTML = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="14" width="44" height="36" rx="6"/><path d="M10 25h44M24 25v25M40 25v25"/></svg>';
+    box.append(el('strong', 'No rows in this view'), el('p', 'Import a sheet, add a blank row, or undo your last filter.'));
+    td.append(box);
   }
 }
 function render() {
@@ -131,6 +134,7 @@ function applyState(next, label, msg = 'Applied. Use Undo to restore the previou
   record(label);
   render();
   notice(msg);
+  window.SheetlessAppearance?.toast(label, { tone: 'success', duration: 2600 });
 }
 function preview(next, label, detail) {
   openDialog('Preview change');
@@ -262,23 +266,27 @@ function openImportDialog() {
   feedback.setAttribute('role', 'alert');
   body.append(label, file, pl, paste, feedback);
   const go = button('Preview import', async () => {
-    try {
-      const f = file.files[0];
-      if (f && paste.value) throw Error('Choose one source. Clear the pasted text or deselect the file.');
-      if (!f && !paste.value) throw Error('Choose a CSV file or paste a table first.');
-      if (f?.size > 4000000) throw Error('Split the CSV into files under 4 MB.');
-      let sheet;
-      if (f && /\.xlsx$/i.test(f.name)) sheet = await importExcel(await f.arrayBuffer());
-      else {
-        const input = f ? new TextDecoder('utf-8', { fatal: true }).decode(await f.arrayBuffer()) : paste.value;
-        sheet = parseTable(input, f ? ',' : '\t');
+    const runImport = async () => {
+      try {
+        const f = file.files[0];
+        if (f && paste.value) throw Error('Choose one source. Clear the pasted text or deselect the file.');
+        if (!f && !paste.value) throw Error('Choose a CSV file or paste a table first.');
+        if (f?.size > 4000000) throw Error('Split the CSV into files under 4 MB.');
+        let sheet;
+        if (f && /\.xlsx$/i.test(f.name)) sheet = await importExcel(await f.arrayBuffer());
+        else {
+          const input = f ? new TextDecoder('utf-8', { fatal: true }).decode(await f.arrayBuffer()) : paste.value;
+          sheet = parseTable(input, f ? ',' : '\t');
+        }
+        if (!modal.open || !file.isConnected) return;
+        const name = f ? f.name : 'Pasted table';
+        preview({ sheet, name, sample: false }, 'Import ' + name, 'This table will replace the current view. Undo restores it.');
+      } catch (err) {
+        feedback.textContent = err instanceof TypeError ? 'Save your CSV as UTF-8 and try again.' : err.message;
       }
-      if (!modal.open || !file.isConnected) return;
-      const name = f ? f.name : 'Pasted table';
-      preview({ sheet, name, sample: false }, 'Import ' + name, 'This table will replace the current view. Undo restores it.');
-    } catch (err) {
-      feedback.textContent = err instanceof TypeError ? 'Save your CSV as UTF-8 and try again.' : err.message;
-    }
+    };
+    if (window.SheetlessDeck?.withLock) await window.SheetlessDeck.withLock('import-data', runImport);
+    else await runImport();
   }, 'primary');
   actions.append(button('Cancel', close), go);
 }
@@ -291,6 +299,7 @@ $('export').onclick = () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     notice('Exported ' + state.sheet.rows.length + ' rows to Excel.');
+    window.SheetlessAppearance?.toast('Exported ' + state.sheet.rows.length + ' rows to Excel.', { tone: 'success' });
   } catch (err) { error(err); }
 };
 document.addEventListener('keydown', e => {

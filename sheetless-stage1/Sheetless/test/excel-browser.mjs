@@ -35,7 +35,9 @@ try {
     console.error("Page error at", step, e.message);
   });
   await page.goto(base);
-  await page.click("#excelFormulas");
+  await page.keyboard.press("F10");
+  await page.locator("#sheetlessDeck").getByRole("menuitem", { name: "Formulas" }).click();
+  await page.locator("#deckRibbon").getByRole("menuitem", { name: "Function library" }).click();
   const frame = page.frameLocator("#excelFrame");
   try {
     await frame.locator("#search").fill("SUM");
@@ -60,7 +62,9 @@ try {
       "120.5",
     );
     step = "reopen workbook";
-    await page.click("#excelOpen");
+    await page.keyboard.press("F10");
+    await page.locator("#sheetlessDeck").getByRole("menuitem", { name: "Formulas" }).click();
+    await page.locator("#deckRibbon").getByRole("menuitem", { name: "Excel workbook" }).click();
     await frame.locator("#referenceButton").click();
     await frame.locator("#reference").waitFor();
     assert.equal(
@@ -116,20 +120,25 @@ try {
       "120.5",
     );
     step = "undo";
-    await page.click("#undo");
+    await page.keyboard.press("F10");
+    await page.locator("#sheetlessDeck").getByRole("menuitem", { name: "Home" }).click();
+    await page.locator("#deckRibbon").getByRole("menuitem", { name: "Undo" }).click();
     assert.equal(
       await page.evaluate(() => window.sheetlessExcel.read().sheet.headers[0]),
       "120.5",
     );
     assert.deepEqual(errors, []);
-    await page.click("#projects");
+    await page.locator("#sheetlessDeck").getByRole("menuitem", { name: "File" }).click();
+    await page.locator("#deckRibbon").getByRole("menuitem", { name: "Save / Projects" }).click();
     await page.getByLabel("project name").fill("Formula test");
     await page
       .getByRole("button", { name: "Save project", exact: true })
       .click();
     await page.getByRole("button", { name: /^Formula test ·/ }).waitFor();
     await page.reload();
-    await page.click("#projects");
+    await page.keyboard.press("F10");
+    await page.locator("#sheetlessDeck").getByRole("menuitem", { name: "File" }).click();
+    await page.locator("#deckRibbon").getByRole("menuitem", { name: "Save / Projects" }).click();
     await page.getByRole("button", { name: /^Formula test ·/ }).click();
     await page.getByRole("button", { name: "Apply", exact: true }).click();
     const saved = await page.evaluate(() => window.sheetlessExcel.read().excel);

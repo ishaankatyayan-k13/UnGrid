@@ -22,19 +22,20 @@ const opt=(vals,sel)=>vals.map(v=>'<option '+(v===sel?'selected':'')+'>'+esc(v)+
 const select=(id,label,vals,value)=>'<label>'+esc(label)+'<select id="'+id+'">'+opt(vals,value)+'</select></label>';
 const card=(label,value,def)=>'<div class="card"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><small>'+esc(def)+'</small></div>';
 const cards=(...v)=>'<div class="cards">'+v.join('')+'</div>';
-const empty=t=>'<div class="empty">'+esc(t)+'</div>';
+const empty=t=>'<div class="emptyState"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="12" width="44" height="40" rx="6"/><path d="M18 38l8-10 9 7 11-15"/><circle cx="46" cy="20" r="2.5" fill="currentColor"/></svg><strong>Nothing to show here yet</strong><p>'+esc(t)+'</p></div>';
+const skeletonBlock=()=>'<div class="skeletonCard" aria-busy="true" aria-label="Loading data"><span class="skeleton" style="width:42%;height:20px"></span><span class="skeleton" style="width:88%;height:14px"></span><span class="skeleton" style="width:74%;height:14px"></span></div>';
 const table=(titles,rows)=>'<div class="scroll"><table><thead><tr>'+titles.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const bars=(rows,format=money)=>{const max=Math.max(1,...rows.map(x=>Math.abs(x[1])));return '<div class="bars">'+rows.map(([label,v])=>'<div class="bar" title="'+esc(label+' · '+format(v))+'"><span>'+esc(label)+'</span><span><i class="'+(v<0?'loss':'')+'" style="width:'+Math.abs(v)/max*100+'%"></i></span><b>'+esc(format(v))+'</b></div>').join('')+'</div>'};
 function navigate(i){active=i;notice='';if(innerWidth<850)document.body.classList.add('closed');render()}
 document.querySelector('nav').innerHTML=pages.map((x,i)=>'<button data-page="'+i+'">'+x+'</button>').join('');
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.page!==undefined)navigate(+e.target.dataset.page)};
-$('#menu').onclick=()=>document.body.classList.toggle('closed');$('#theme').onclick=()=>document.body.classList.toggle('dark');if(innerWidth<850)document.body.classList.add('closed');
+$('#menu').onclick=()=>document.body.classList.toggle('closed');if(innerWidth<850)document.body.classList.add('closed');
 function rangeFilters(){
  const choices=(key,vals)=>'<label>'+esc(key)+'<select data-filter="'+key+'"><option value="">All</option>'+opt([...new Set(vals)].sort(),filters[key])+'</select></label>';
  return '<div class="filters">'+['start','end'].map(k=>'<label>'+k+'<input type="date" data-filter="'+k+'" value="'+esc(filters[k])+'"></label>').join('')+choices('channel',p.rows.map(x=>x.Channel))+choices('sku',p.Products.map(x=>x.SKU))+choices('category',p.Products.map(x=>x.Category))+choices('city',p.rows.map(x=>x.city))+button('clearFilters','Reset')+'</div>';
 }
 function dataPage(){
- let html=panel('Add business data','<p>Select workbooks or CSV files together. Processing takes place in this browser. Approving a batch replaces the current dataset.</p><p><a href="/sample-workbook.xlsx" download>Download the Excel model</a></p><div class="row"><label>Business files<input id="upload" type="file" multiple accept=".xlsx,.xls,.csv"></label>'+button('demo','Review fictional demo')+(p?button('delete','Clear dataset')+button('saveLocal','Save this workspace on device'):'')+(saved?button('restore','Open saved workspace')+button('forget','Delete saved copy'):'')+'</div>');
+ let html=panel('Add business data','<p>Select workbooks or CSV files together. Processing takes place in this browser. Approving a batch replaces the current dataset.</p><p><button id="downloadModel" aria-label="Download Excel model"><span aria-hidden="true">&#8595;</span> <span data-label>Download Excel model</span></button></p><div class="row"><label>Business files<input id="upload" type="file" multiple accept=".xlsx,.xls,.csv"></label>'+button('demo','Review fictional demo')+(p?button('delete','Clear dataset')+button('saveLocal','Save this workspace on device'):'')+(saved?button('restore','Open saved workspace')+button('forget','Delete saved copy'):'')+'</div>');
  if(files.length)html+=panel('Review column mapping',files.map((t,i)=>'<details><summary>'+esc(t.source)+' · '+esc(t.kind)+' · '+t.grid.length+' rows</summary><div class="row">'+select('kind'+i,'Use as',['Skip',...Object.keys(schemas)],t.kind)+(t.kind==='Orders'?'<label><input type="checkbox" data-gross="'+i+'" '+(t.grossLineTotal?'checked':'')+'> Line_Total is gross merchandise value before discounts and refunds</label>':'')+'</div><div class="row">'+Object.entries(t.map).map(([field,idx])=>'<label>'+esc(field)+'<select data-mapping="'+i+'" data-field="'+field+'"><option value="-1">Unmapped</option>'+t.headers.map((h,j)=>'<option value="'+j+'" '+(j===idx?'selected':'')+'>'+esc(h)+'</option>').join('')+'</select></label>').join('')+'</div></details>').join('')+button('review','Validate mappings',true));
  if(review){fixes=proposals(pending);const bad=new Set(review.issues.filter(x=>x.sheet==='Orders').map(x=>x.row)).size;
  html+=panel('Data quality review',cards(card('Source orders',review.total,''),card('Rows held',bad,'All copies of a duplicate are held'),card('Eligible orders',review.rows.length,'Excludes cancelled and held rows'))+(review.issues.length?table(['Table','Source row','Finding'],review.issues.slice(0,500).map(x=>[x.source+' ? '+x.sheet,x.sourceRow,x.issue])):'<p>No validation issues detected.</p>')+'<p>Approval uses eligible records only. Correct held rows in the source and import again. Original files remain available to you.</p>'+button('approve','Approve dataset',true));if(fixes.length)html+=panel('Optional source corrections',fixes.map((x,i)=>'<label><span><input type="checkbox" data-fix="'+i+'"> '+esc(x.text)+'</span></label>').join('')+button('applyFix','Apply selected corrections and review again'));}
@@ -130,7 +131,7 @@ function render(){
  $('#title').textContent=pages[active];$('#source').textContent=source||'No dataset';
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===active));
  $('#filters').innerHTML=p&&active<15?rangeFilters():'';
- view.innerHTML=(notice?'<p role="status">'+esc(notice)+'</p>':'')+content();
+ view.innerHTML=(notice?'<p role="status">'+esc(notice)+'</p>':'')+(notice==='Inspecting workbook data…'?skeletonBlock():content());
  if(active<15&&view.querySelector('tbody')){view.insertAdjacentHTML('afterbegin','<input type="search" id="search" aria-label="Search visible tables" placeholder="Search tables…">');$('#search').oninput=e=>view.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()))}
  bind();
 }
@@ -143,7 +144,7 @@ function bind(){
  on('restore','onclick',async()=>{const rec=await readSaved();if(rec){reset();data=rec.data;source=rec.source;actions=rec.actions||{};fixLog=rec.fixLog||[];p=prepare(data);navigate(0)}});
  on('forget','onclick',async()=>{if(confirm('Delete the saved business workspace from this device?')){await deleteLocal();saved=false;notice='Saved workspace deleted.';render()}});
  on('demo','onclick',()=>{fixLog=[];pending=demo();pendingName='Fictional demo';review=prepare(pending);files=[];notice='';render()});
- on('upload','onchange',async e=>{const id=++taskSeq;try{const chosen=[...e.target.files];pending=null;review=null;files=[];notice='Inspecting workbook data…';render();const result=await parseFiles(chosen,window.XLSX);if(id!==taskSeq)return;files=result;pendingName=chosen.map(f=>f.name).join(', ');notice='Check table roles and column mappings before validation.'}catch(err){notice=err.message}render()});
+ on('upload','onchange',async e=>{const id=++taskSeq;const work=async()=>{try{const chosen=[...e.target.files];pending=null;review=null;files=[];notice='Inspecting workbook data…';render();const result=await parseFiles(chosen,window.XLSX);if(id!==taskSeq)return;files=result;pendingName=chosen.map(f=>f.name).join(', ');notice='Check table roles and column mappings before validation.'}catch(err){notice=err.message}render()};if(window.SheetlessDeck?.withLock)await window.SheetlessDeck.withLock('bi-upload',work);else await work()});
  files.forEach((t,i)=>on('kind'+i,'onchange',e=>{t.kind=e.target.value;t.map=t.kind==='Skip'?{}:mapping(t.headers,t.kind);review=null;render()}));
  view.querySelectorAll('[data-gross]').forEach(el=>el.onchange=()=>{files[+el.dataset.gross].grossLineTotal=el.checked;review=null;render()});
  view.querySelectorAll('[data-mapping]').forEach(el=>el.onchange=()=>{files[+el.dataset.mapping].map[el.dataset.field]=+el.value;review=null;render()});
@@ -161,3 +162,10 @@ function bind(){
 function saveSettings(){try{localStorage.setItem('bi-settings',JSON.stringify(settings))}catch{}render()}
 render();
 readSaved().then(rec=>{saved=!!rec;if(active===15&&!files.length&&!pending)render()}).catch(()=>{});
+
+document.addEventListener('click', event => {
+  const control = event.target.closest('#downloadModel');
+  if (!control) return;
+  // The standalone preview retains its existing static download route.
+  ExcelDownload.deliver(control, ExcelDownload.fetchModel, '/sample-workbook.xlsx');
+});

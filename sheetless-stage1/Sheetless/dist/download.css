@@ -1,0 +1,32 @@
+#downloadExcel, #downloadModel, #exportFile, #installApp {
+  min-height: 44px;
+  padding: var(--control-pad, 6px 12px);
+  border-radius: var(--radius-sm, 8px);
+}
+#downloadExcel, #downloadModel, #exportFile {
+  background: var(--primary-grad, var(--primary));
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+#downloadExcel:hover, #downloadModel:hover, #exportFile:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+#downloadExcel [data-label] { display: inline; }
+#installApp[hidden] { display: none; }
+button:focus-visible, .download-status a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.download-status {
+  font: 13px/1.4 var(--font-body, system-ui, sans-serif);
+  color: var(--text-muted);
+  max-width: 24ch;
+}
+.download-status:empty { display: none; }
+.download-status a { color: var(--primary); text-decoration: underline; }
+@media (max-width: 720px) {
+  body .titlebar { height: auto; flex-wrap: wrap; }
+  body .topActions { flex-wrap: wrap; }
+  .download-status { max-width: 100%; }
+}

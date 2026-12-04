@@ -11,6 +11,7 @@ assets['sample-workbook.xlsx']=(await fs.readFile('samples/Ecommerce-Profit-Mode
 const source=await fs.readFile('src/backend.mjs','utf8');
 const dispatch=await fs.readFile('src/dispatch.mjs','utf8');
 await fs.mkdir('dist/server',{recursive:true});
+await fs.copyFile('src/entitlements.mjs','dist/server/entitlements.mjs');
 await fs.mkdir('dist/.openai',{recursive:true});
 try { await fs.copyFile('.openai/hosting.json','dist/.openai/hosting.json'); }
 catch (error) { if (error.code !== 'ENOENT') throw error; }

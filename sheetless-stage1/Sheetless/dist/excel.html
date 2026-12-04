@@ -4,6 +4,35 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Excel workbook · Sheetless</title>
+    <script>
+      (() => {
+        try {
+          const d = document.documentElement;
+          const raw = localStorage.getItem("sheetless-appearance-v1");
+          const p = raw ? JSON.parse(raw) : {};
+          const norm = (t) =>
+            t === "forest" ? "light" : t === "midnight" ? "dark" : ["light", "gray", "dark"].includes(t) ? t : null;
+          let theme = norm(p.theme) || norm(localStorage.getItem("sheetless-theme"));
+          if (p.autoSchedule) {
+            const toM = (s) => { const a = String(s || "").split(":"); return (+a[0] || 0) * 60 + (+a[1] || 0); };
+            const cur = new Date().getHours() * 60 + new Date().getMinutes();
+            const s = toM(p.scheduleStart || "19:00"), e = toM(p.scheduleEnd || "07:00");
+            const night = s < e ? cur >= s && cur < e : cur >= s || cur < e;
+            theme = night ? "dark" : theme === "dark" ? "light" : theme || "light";
+          } else if ((!raw && !theme) || p.themeSource === "system") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          d.dataset.theme = theme || "light";
+          d.dataset.accent = ["forest", "ocean", "amber", "plum", "rose"].includes(p.accent) ? p.accent : "forest";
+          d.dataset.density = ["compact", "comfortable", "spacious"].includes(p.density) ? p.density : "comfortable";
+          d.dataset.font = ["sans", "serif", "readable", "mono"].includes(p.font) ? p.font : "sans";
+          d.dataset.motion = p.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches ? "reduced" : "normal";
+          if (p.fontSize) d.style.setProperty("--font-size-base", p.fontSize + "px");
+          if (p.lineHeight) d.style.setProperty("--line-height", String(p.lineHeight));
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="theme-tokens.css" />
     <link rel="stylesheet" href="excel-editor.css" />
     <style>
       body {
@@ -11,9 +40,11 @@
         height: 100dvh;
         display: flex;
         flex-direction: column;
-        background: #fbfcfa;
-        color: #18392b;
-        font: 14px/1.45 system-ui;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: var(--font-size-base);
+        line-height: var(--line-height);
       }
       #excel {
         min-height: 0;
@@ -25,12 +56,14 @@
         align-items: center;
         gap: 8px;
         flex-wrap: wrap;
-        background: #143c2e;
-        color: white;
+        background: var(--header-tint, var(--surface));
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
         padding: 8px 14px;
       }
       #tools strong {
         margin-right: auto;
+        color: var(--primary);
       }
       #tools button,
       #reference button,
@@ -38,12 +71,23 @@
       dialog select,
       #help button {
         font: inherit;
-        border: 1px solid #b7c8bc;
-        border-radius: 5px;
-        padding: 6px 9px;
-        background: #fff;
-        color: #1b3e30;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm, 8px);
+        padding: var(--control-pad, 6px 10px);
+        background: var(--surface);
+        color: var(--text);
         cursor: pointer;
+      }
+      #tools button:hover,
+      #reference button:hover,
+      #help button:hover {
+        background: var(--surface-2);
+        border-color: var(--border-strong);
+      }
+      #back {
+        background: var(--primary-grad, var(--primary)) !important;
+        color: var(--on-primary) !important;
+        border-color: var(--primary) !important;
       }
       #msg:empty {
         display: none;
@@ -51,20 +95,23 @@
       #msg {
         margin: 0;
         padding: 6px 14px;
-        background: #fff2ce;
+        background: var(--warning-soft);
+        color: var(--warning);
+        border-bottom: 1px solid var(--border);
       }
       dialog {
         box-sizing: border-box;
         width: min(850px, 94vw);
         max-height: 85dvh;
-        border: 1px solid #a6b9ab;
-        border-radius: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius, 12px);
         padding: 20px;
-        color: #173629;
-        background: white;
+        color: var(--text);
+        background: var(--surface);
+        box-shadow: var(--shadow-2);
       }
       dialog::backdrop {
-        background: #10241c75;
+        background: var(--scrim);
       }
       dialog header,
       .filters,
@@ -85,21 +132,28 @@
         overflow: auto;
         max-height: 42dvh;
         margin: 10px 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm, 8px);
       }
       table {
         width: 100%;
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
       }
       th,
       td {
-        border-bottom: 1px solid #d9e2db;
-        padding: 7px;
+        border-bottom: 1px solid var(--border);
+        padding: var(--density-pad, 7px 10px);
         text-align: left;
       }
       th {
         position: sticky;
         top: 0;
-        background: #eef5ee;
+        background: var(--surface-2);
+        color: var(--text-muted);
+      }
+      tbody tr:nth-child(even) td {
+        background: var(--row-zebra);
       }
       td code {
         overflow-wrap: anywhere;
@@ -110,13 +164,15 @@
       }
       #help dd {
         margin: 2px 0;
+        color: var(--text-muted);
       }
       #tools button:focus-visible,
       dialog :focus-visible {
-        outline: 3px solid #f3a94a;
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
       }
     </style>
-  </head>
+  <link rel="stylesheet" href="download.css"></head>
   <body>
     <nav inert id="tools" aria-label="Workbook actions">
       <strong>Sheetless · Excel workbook</strong
@@ -126,9 +182,9 @@
       ><button id="basics">Excel basics</button
       ><button id="importFile">Open XLSX</button
       ><input hidden id="file" type="file" accept=".xlsx" /><button
-        id="exportFile"
+        id="exportFile" aria-label="Download Excel"
       >
-        Download XLSX</button
+        <span aria-hidden="true">&#8595;</span> <span data-label>Download Excel</span></button
       ><button id="back">Apply &amp; return</button
       ><button id="discard">Cancel</button>
     </nav>

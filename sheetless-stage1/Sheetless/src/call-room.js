@@ -1,3 +1,4 @@
+const accountKey = key => document.documentElement.dataset.account ? key + ':' + document.documentElement.dataset.account : key;
 import { roomLayout } from "./room-layout.js";
 import { mediaSession, previewTracks } from "./room-media.js";
 import { sharedSheet } from "./room-sheet.js";
@@ -138,7 +139,7 @@ function openLobby() {
     name = input("Your name"),
     code = input("Room code or invite link"),
     pass = input("Optional passcode", "password");
-  name.value = sessionStorage.getItem("call-name") || "";
+  name.value = sessionStorage.getItem(accountKey("call-name")) || "";
   code.value = new URLSearchParams(location.hash.slice(1)).get("room") || "";
   const video = select("Camera"),
     audio = select("Microphone"),
@@ -239,9 +240,9 @@ function openLobby() {
         null,
       );
       session = { room: data.room, peer: data.peer, token: data.token };
-      sessionStorage.setItem("sheetless-active-call", JSON.stringify(session));
+      sessionStorage.setItem(accountKey("sheetless-active-call"), JSON.stringify(session));
       source = book;
-      sessionStorage.setItem("call-name", name.value);
+      sessionStorage.setItem(accountKey("call-name"), name.value);
       lobby.close();
       mount();
       apply(data);
@@ -371,7 +372,7 @@ async function finish(message) {
   if (!session) return;
   const last = store.snapshot;
   session = null;
-  sessionStorage.removeItem("sheetless-active-call");
+  sessionStorage.removeItem(accountKey("sheetless-active-call"));
   stream?.abort();
   recognition?.stop();
   recognition = null;
@@ -875,7 +876,7 @@ document.addEventListener(
   true,
 );
 async function restore() {
-  const saved = sessionStorage.getItem("sheetless-active-call");
+  const saved = sessionStorage.getItem(accountKey("sheetless-active-call"));
   if (
     saved &&
     performance.getEntriesByType("navigation")[0]?.type === "reload"
@@ -893,7 +894,7 @@ async function restore() {
         return;
       }
     } catch {
-      sessionStorage.removeItem("sheetless-active-call");
+      sessionStorage.removeItem(accountKey("sheetless-active-call"));
     }
   }
   if (location.hash.startsWith("#room=")) openLobby();

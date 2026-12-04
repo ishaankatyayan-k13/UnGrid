@@ -6,7 +6,10 @@ import {createCalls} from './src/call-server.mjs';
 const port=Number(process.env.PORT||4180);
 const publicOrigin=process.env.SHEETLESS_PUBLIC_ORIGIN?new URL(process.env.SHEETLESS_PUBLIC_ORIGIN):null;
 if(publicOrigin&&(publicOrigin.protocol!=='https:'||publicOrigin.origin!==process.env.SHEETLESS_PUBLIC_ORIGIN))throw Error('SHEETLESS_PUBLIC_ORIGIN must be an HTTPS origin without a path.');
-const allowedHosts=publicOrigin?[publicOrigin.host]:['localhost:'+port,'127.0.0.1:'+port];
+if (publicOrigin || process.env.GOOGLE_CLIENT_ID || process.env.NODE_ENV === 'production') {
+  throw Error('Use the repository-root Next.js app for hosted or signed-in workspaces. This launcher is for isolated local previews.');
+}
+const allowedHosts=['localhost:'+port,'127.0.0.1:'+port];
 const dir=process.env.SHEETLESS_DATA||'.local';
 const {db,bucket}=openLocalStore(dir);
 const calls=createCalls({db,stage:Number(process.argv.find(x=>/^--stage=[123]$/.test(x))?.slice(-1)||3)});

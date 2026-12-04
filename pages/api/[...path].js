@@ -1,26 +1,17 @@
-import { join } from 'node:path';
-import { homedir, tmpdir } from 'node:os';
+import { getStore } from '../../server/store';
 import { backend } from '../../sheetless-stage1/Sheetless/src/backend.mjs';
 import { createCalls } from '../../sheetless-stage1/Sheetless/src/call-server.mjs';
-import { openLocalStore } from '../../sheetless-stage1/Sheetless/src/local-store.mjs';
-import { session } from '../../server/session';
+import { requireAccount, configuredOrigin } from '../../server/auth-http';
 
 export const config = { api: { bodyParser: false, externalResolver: true } };
-let store;
 let calls;
 
 export default async function handler(req, res) {
-  const host = req.headers.host;
-  const local = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(host);
-  const origin = process.env.SHEETLESS_PUBLIC_ORIGIN || (local ? 'http://' : 'https://') + host;
-  if (new URL(origin).host !== host) return res.status(403).end();
-
-  const dir = process.env.SHEETLESS_DATA || (process.env.VERCEL
-    ? join(tmpdir(), 'sheetless')
-    : join(homedir(), '.ungrid'));
-  store ??= openLocalStore(dir);
-  const { id, cookie } = session(req.headers.cookie, origin.startsWith('https:'));
-  res.setHeader('Set-Cookie', cookie);
+  const account = requireAccount(req, res);
+  if (!account) return;
+  const id = account.user.id;
+  const origin = configuredOrigin();
+  const store = getStore();
 
   const route = req.query.path.map(encodeURIComponent).join('/');
   const url = new URL(req.url, origin);
@@ -31,6 +22,11 @@ export default async function handler(req, res) {
   }
 
   const headers = new Headers({ 'oai-authenticated-user-id': id });
+  headers.set('oai-authenticated-user-email', account.user.email || '');
+  headers.set('oai-authenticated-user-name', account.user.name || '');
+  headers.set('oai-authenticated-user-given', account.user.givenName || '');
+  headers.set('oai-authenticated-user-picture', account.user.picture || '');
+  headers.set('oai-authenticated-account-type', account.user.accountType === 'team' ? 'team' : 'self');
   for (const name of ['origin', 'content-type']) {
     if (req.headers[name]) headers.set(name, req.headers[name]);
   }

@@ -64,3 +64,12 @@ $('export').onclick=()=>{
   list.append(button('Copy table with headers',async()=>{try{await navigator.clipboard.writeText(delimited([state.sheet.headers,...state.sheet.rows].map(r=>r.map(safeText)),'\t'));close();notice('Copied the table.');}catch{error(Error('Clipboard access was unavailable. Use the CSV export.'));}}));body.append(list);
 };
 
+
+$('downloadExcel').onclick = () => ExcelDownload.deliver($('downloadExcel'), () => {
+  if (!state.excel) {
+    ExcelDownload.checkSize([[state.sheet.headers], state.sheet.rows]);
+    return makeWorkbook(state.sheet, safeText);
+  }
+  const source = window.sheetlessExcel.read();
+  return ExcelDownload.encodeBook(ExcelDownload.fromWorkspace(source).book);
+});

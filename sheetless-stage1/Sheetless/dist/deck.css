@@ -1,0 +1,825 @@
+/* ==========================================================================
+   Auto-Hiding Cursor-Sensitive Deck Navigation & Edge-Reveal Panels
+   ========================================================================== */
+
+/* Hide legacy static top chrome once Deck is active so the screen starts clean */
+html[data-deck-ready="true"] header.titlebar,
+html[data-deck-ready="true"] .tabs,
+html[data-deck-ready="true"] section.ribbon {
+  display: none !important;
+}
+
+/* On BI page, hide static top header once Deck is ready; keep mobile #menu accessible */
+html[data-deck-ready="true"] main > header:not(.deckOverlay) {
+  display: none !important;
+}
+@media (min-width: 851px) {
+  html[data-deck-ready="true"] .biMenuBtn {
+    display: none;
+  }
+}
+
+/* Give page content full screen height with subtle top/bottom breathing room */
+html[data-deck-ready="true"] .valuebar {
+  padding-right: 58px; /* keep clear of top-right profile avatar */
+}
+
+/* 1. Top Collapsed Hairline & Proximity Indicator ------------------------ */
+.deckHairline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 61;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--primary) 34%, transparent);
+  transition: background-color 160ms ease, height 160ms ease, opacity 160ms ease;
+}
+
+html[data-deck-near="true"] .deckHairline {
+  height: 4px;
+  background: var(--primary);
+}
+
+@keyframes deckBusySlide {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+html[data-deck-busy="true"] .deckHairline {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 30%, transparent) 0%,
+    var(--primary) 35%,
+    var(--primary-hover) 50%,
+    var(--primary) 65%,
+    color-mix(in srgb, var(--primary) 30%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: deckBusySlide 1.3s linear infinite;
+}
+
+.deckHandle {
+  position: fixed;
+  top: 3px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 62;
+  width: 44px;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 999px 999px;
+  background: color-mix(in srgb, var(--primary) 55%, var(--border));
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.deckHandle:hover,
+html[data-deck-near="true"] .deckHandle {
+  opacity: 1;
+  background: var(--primary);
+}
+
+html[data-deck-state="revealed"] .deckHandle,
+html[data-deck-state="expanded"] .deckHandle,
+html[data-deck-state="pinned"] .deckHandle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .deckHandle {
+    width: 64px;
+    height: 20px;
+    top: 0;
+    background: color-mix(in srgb, var(--surface) 88%, var(--primary-soft));
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    display: grid;
+    place-items: center;
+    opacity: 0.92;
+  }
+  .deckHandle::after {
+    content: "";
+    width: 28px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+}
+
+/* 2. Deck Overlay Container (GPU transform + backdrop blur) -------------- */
+.deckOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  margin: 0 auto;
+  max-width: 100vw;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 14px 14px;
+  box-shadow: var(--shadow-2);
+  transform: translate3d(0, calc(-100% - 8px), 0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .deckOverlay {
+    background: var(--surface);
+  }
+}
+
+html[data-theme="high-contrast"] .deckOverlay {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 2px solid var(--border-strong);
+}
+
+html[data-deck-state="revealed"] .deckOverlay,
+html[data-deck-state="expanded"] .deckOverlay,
+html[data-deck-state="pinned"] .deckOverlay {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-motion="reduced"] .deckOverlay {
+  transition: opacity 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deckOverlay {
+    transition: opacity 120ms ease;
+  }
+}
+
+/* 3. Topic Row (38px compact bar) ---------------------------------------- */
+.deckTopicRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 56px 4px 12px; /* leaves clean space on right for Profile Avatar */
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.deckBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  flex: none;
+}
+
+.deckBrandMark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--primary-grad, var(--primary));
+  color: var(--on-primary);
+  font-size: 14px;
+}
+
+.deckModeToggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-2);
+  flex: none;
+}
+
+.deckModeToggle button {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 9px;
+  min-height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deckModeToggle button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-1);
+}
+
+.deckTopics {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.deckTopics::-webkit-scrollbar { display: none; }
+
+.deckTopicBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.deckTopicBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.deckTopicBtn[aria-expanded="true"],
+.deckTopicBtn[aria-current="page"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 650;
+}
+
+.deckTopicBtn[aria-expanded="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
+.deckLockTag {
+  display: inline-flex;
+  align-items: center;
+  color: var(--warning);
+}
+
+.deckLockTag svg {
+  width: 13px;
+  height: 13px;
+}
+
+.deckUtilities {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.deckSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.deckSearchInput {
+  width: 170px;
+  min-height: 32px;
+  padding: 4px 10px 4px 28px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  transition: width 150ms ease, border-color 140ms ease;
+}
+
+.deckSearchInput:focus {
+  width: 230px;
+  border-color: var(--primary);
+}
+
+.deckSearchIcon {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.deckSearchResults {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(340px, 88vw);
+  max-height: 320px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow-2);
+  padding: 6px;
+  z-index: 80;
+  display: grid;
+  gap: 2px;
+}
+
+.deckSearchResults[hidden] { display: none !important; }
+
+.deckSearchItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckSearchItem:hover:not(:disabled),
+.deckSearchItem[aria-selected="true"] {
+  background: var(--primary-soft);
+}
+
+.deckSearchItem:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.deckSearchItem svg { width: 16px; height: 16px; color: var(--primary); flex: none; }
+.deckSearchMeta { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+
+.deckIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.deckIconBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.deckIconBtn[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.deckIconBtn svg { width: 16px; height: 16px; }
+
+/* 4. Expanded Ribbon Panel (grouped Excel-style) ----------------------- */
+.deckRibbon {
+  padding: 8px 14px 6px;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.deckRibbon[hidden] { display: none !important; }
+
+.deckRibbonPanel {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-height: 58px;
+}
+
+.deckRibbonPanel[hidden] { display: none !important; }
+
+.deckGroup {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-right: 1px solid var(--border);
+  flex: none;
+}
+
+.deckGroup:first-child { padding-left: 0; }
+.deckGroup:last-child { border-right: 0; }
+
+.deckGroupItems {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.deckGroupLabel {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.deckCmdBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 540;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.deckCmdBtn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.deckCmdBtn[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  color: var(--primary);
+  font-weight: 620;
+}
+
+.deckCmdBtn:disabled {
+  opacity: 0.44;
+  cursor: not-allowed;
+}
+
+.deckCmdBtn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--primary);
+}
+
+.deckCmdBtn:disabled svg { color: var(--text-muted); }
+
+.deckCmdVal {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+html[data-deck-behavior="compact"] .deckCmdLabel {
+  display: none;
+}
+
+/* Submenu / Dropdown Popover */
+.deckDropdown {
+  position: fixed;
+  z-index: 82;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  display: grid;
+  gap: 2px;
+}
+
+.deckDropdown[hidden] { display: none !important; }
+
+.deckDropdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckDropdown button:hover,
+.deckDropdown button[aria-checked="true"] {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 5. Top-Right Profile Avatar & Popover Menu ---------------------------- */
+.deckAvatarWrap {
+  position: fixed;
+  top: 6px;
+  right: 12px;
+  z-index: 66;
+}
+
+.deckAvatarBtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+}
+
+.deckAvatarBtn:hover {
+  border-color: var(--primary);
+}
+
+.deckAvatarBtn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.deckProfileMenu {
+  position: fixed;
+  top: 44px;
+  right: 12px;
+  z-index: 84;
+  width: min(280px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  display: grid;
+  gap: 8px;
+}
+
+.deckProfileMenu[hidden] { display: none !important; }
+
+.deckProfileHead {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.deckGreeting {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--primary);
+}
+
+.deckProfileHead strong { font-size: 14px; }
+.deckProfileHead small { font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+
+.deckTierBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.deckProfileActions {
+  display: grid;
+  gap: 3px;
+}
+
+.deckProfileActions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.deckProfileActions button:hover {
+  background: var(--surface-2);
+}
+
+.deckProfileActions .deckSignOut {
+  color: var(--danger);
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding-top: 8px;
+  border-radius: 0 0 var(--radius-sm, 8px) var(--radius-sm, 8px);
+}
+
+/* 6. First-Time Discovery Hint & Greeting Banner ------------------------- */
+.deckHint {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 64;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  font-size: 12.5px;
+}
+
+.deckHint[hidden] { display: none !important; }
+
+.deckHint button {
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+/* 7. Edge-Reveal Panels (Left, Bottom, Right) ---------------------------- */
+.edgeIndicator {
+  position: fixed;
+  z-index: 55;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.edgeIndicator--left { top: 20%; bottom: 20%; left: 0; width: 3px; border-radius: 0 3px 3px 0; }
+.edgeIndicator--bottom { left: 20%; right: 20%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; }
+.edgeIndicator--right { top: 20%; bottom: 20%; right: 0; width: 3px; border-radius: 3px 0 0 3px; }
+
+.edgeIndicator[data-near="true"] {
+  background: var(--primary);
+}
+
+.edgeDrawer {
+  position: fixed;
+  z-index: 58;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-2);
+  will-change: transform, opacity;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
+}
+
+html[data-theme="high-contrast"] .edgeDrawer {
+  background: var(--surface);
+  backdrop-filter: none;
+}
+
+.edgeDrawer--left {
+  top: 52px;
+  bottom: 42px;
+  left: 0;
+  width: min(260px, 82vw);
+  border-left: 0;
+  border-radius: 0 var(--radius, 12px) var(--radius, 12px) 0;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  overflow: auto;
+  transform: translate3d(calc(-100% - 8px), 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.edgeDrawer--left[data-open="true"] {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edgeDrawer--left h3 {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.75px;
+  color: var(--text-muted);
+}
+
+.edgeDrawer--left button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.edgeDrawer--left button:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Auto-hiding bottom bar overlay when Deck is in auto-hide mode */
+html[data-deck-ready="true"][data-deck-behavior="auto"] footer {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  z-index: 56;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow-2);
+  transform: translate3d(0, calc(100% + 14px), 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
+}
+
+html[data-deck-ready="true"][data-deck-behavior="auto"][data-edge-bottom="true"] footer {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Touch target sizing & small-screen responsiveness */
+@media (hover: none), (pointer: coarse) {
+  .deckTopicBtn,
+  .deckCmdBtn,
+  .deckIconBtn,
+  .deckAvatarBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 720px) {
+  .deckTopicRow { padding: 4px 54px 4px 8px; }
+  .deckBrand span:last-child { display: none; }
+  .deckSearchInput { width: 110px; }
+  .deckSearchInput:focus { width: 150px; }
+}

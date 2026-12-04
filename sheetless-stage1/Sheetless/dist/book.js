@@ -243,6 +243,7 @@
     const toggle = byId('gridlines');
     if (toggle) toggle.setAttribute('aria-pressed', String(gridlinesOn));
     mainTable()?.classList.toggle('no-gridlines', !gridlinesOn);
+    window.SheetlessDeck?.sync();
   }
 
   /* Keep app.js's rendering, then add the interaction layer. */
@@ -1064,10 +1065,11 @@
   window.sheetlessExcel = {
     open(reference = false) {
       if (excelFrame) return;
+      window.SheetlessDeck?.collapse?.();
       excelFrame = document.createElement('iframe');
       excelFrame.id = 'excelFrame';
       excelFrame.title = 'Excel workbook editor';
-      excelFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:75;background:white';
+      excelFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:75;background:var(--bg,#f4f6f4)';
       excelFrame.dataset.formulas = String(reference);
       if (location.protocol === 'file:') {
         const frame = excelFrame;
@@ -1090,7 +1092,9 @@
     close() {
       excelFrame?.remove();
       excelFrame = null;
-      byId('excelOpen').focus();
+      const openBtn = byId('excelOpen');
+      if (openBtn && openBtn.offsetParent !== null) openBtn.focus();
+      else grid()?.focus({ preventScroll: true });
     }
   };
   byId('excelOpen').onclick = () => window.sheetlessExcel.open();
@@ -1109,6 +1113,79 @@
       const types = original.types.map((type,c) => type === 'number' && rows.some(row => row[c] && !numeric.test(row[c])) ? 'text' : type);
       commitSheet({...original, headers: updated[0], rows, types}, 'Meeting edits');
     }};
+  };
+  window.SheetlessWorkbook = {
+    newBlank() {
+      const blank = parseTable('Column A,Column B,Column C\n,,\n,,\n,,\n,,');
+      stack.push(clone(state));
+      redoStack.length = 0;
+      state = { name: 'Untitled sheet', sheet: blank, sample: false };
+      page = 0;
+      version++;
+      sortState = null;
+      valueBarDirty = false;
+      active = { r: 0, c: 0 };
+      anchor = { ...active };
+      kind = 'cell';
+      record('New blank sheet');
+      render();
+      notice('Started a blank sheet.');
+    },
+    resetSample() {
+      stack.push(clone(state));
+      redoStack.length = 0;
+      state = { name: 'Shop sales', sheet: parseTable(sample), sample: true };
+      page = 0;
+      version++;
+      sortState = null;
+      valueBarDirty = false;
+      active = { r: 0, c: 0 };
+      anchor = { ...active };
+      kind = 'cell';
+      record('Reset to sample');
+      render();
+      notice('Restored Shop sales sample.');
+    },
+    cut: cutSelection,
+    clearSelection,
+    async paste() {
+      try {
+        if (navigator.clipboard?.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text) { pasteText(text); return; }
+        }
+      } catch { /* clipboard blocked; fall through */ }
+      notice('Press Ctrl+V on the worksheet grid to paste from clipboard.');
+    },
+    autoSum() {
+      const s = state.sheet;
+      const c = clamp(active.c, 0, s.headers.length - 1);
+      const b = bounds();
+      const useRange = b.r1 !== b.r2 || b.c1 !== b.c2;
+      let total = 0, count = 0;
+      if (useRange) {
+        for (let r = b.r1; r <= b.r2; r++) {
+          for (let col = b.c1; col <= b.c2; col++) {
+            const v = s.rows[r]?.[col];
+            if (v !== undefined && v !== '' && numeric.test(v)) { total += Number(v); count++; }
+          }
+        }
+      } else {
+        for (let r = 0; r < s.rows.length; r++) {
+          const v = s.rows[r]?.[c];
+          if (v !== undefined && v !== '' && numeric.test(v)) { total += Number(v); count++; }
+        }
+      }
+      if (!count) {
+        notice('Select a numeric column or range to calculate AutoSum.');
+        return;
+      }
+      const formatted = Number.isInteger(total) ? String(total) : total.toFixed(2);
+      const msg = (useRange ? 'Selection' : s.headers[c]) + ' sum: ' + formatted + ' (' + count + ' values)';
+      notice(msg);
+      window.SheetlessAppearance?.toast(msg, { title: 'AutoSum', tone: 'success' });
+    },
+    commit: (sheet, label) => commitSheet(sheet, label)
   };
   showTab('home');
   const savedStudio = readSetting('sheetless-studio', null);

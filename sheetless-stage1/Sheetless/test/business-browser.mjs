@@ -10,7 +10,7 @@ try{
  for(let i=0;i<100;i++){try{if((await fetch(url)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
  b=await chromium.launch({channel:'chrome',headless:true});
  const page=await b.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(url);await page.getByRole('link',{name:'Business intelligence'}).click();
+ await page.goto(url);await page.keyboard.press('F10');await page.locator('#sheetlessDeck').getByRole('menuitem',{name:'Review'}).click();await page.locator('#deckRibbon').getByRole('menuitem',{name:'Business intelligence'}).click();
  await page.locator('#demo').click();assert.match(await page.locator('article').innerText(),/1,?501/);await page.locator('#approve').click();
  assert.match(await page.locator('article').innerText(),/79,452/);
  for(let i=0;i<17;i++){await page.locator('[data-page="'+i+'"]').click();assert.ok((await page.locator('article').innerText()).length>40)}

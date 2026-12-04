@@ -20,8 +20,10 @@ export function installCharts(getBook, saved) {
     const points = rows.filter(
       (row) => typeof row[1] === "number" && Number.isFinite(row[1]),
     );
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = tok("--surface", "#ffffff");
     ctx.fillRect(0, 0, 760, 340);
     if (!points.length) {
       status.textContent = "The chart range has no numeric data.";
@@ -33,25 +35,26 @@ export function installCharts(getBook, saved) {
     const y = (v) => 260 - ((v - low) / (high - low || 1)) * 225;
     const step = 635 / points.length,
       x = (i) => 95 + (i + 0.5) * step;
-    ctx.font = "14px system-ui";
+    ctx.font = "14px " + tok("--font-body", "system-ui");
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
       const v = low + ((high - low) * i) / 4,
         h = y(v);
-      ctx.fillStyle = "#34483e";
+      ctx.fillStyle = tok("--text-muted", "#34483e");
       ctx.fillText(
         v.toLocaleString(undefined, { maximumFractionDigits: 2 }),
         84,
         h + 4,
       );
-      ctx.strokeStyle = "#d7e3db";
+      ctx.strokeStyle = tok("--chart-grid", "#d7e3db");
       ctx.beginPath();
       ctx.moveTo(90, h);
       ctx.lineTo(740, h);
       ctx.stroke();
     }
-    ctx.fillStyle = "#26715b";
-    ctx.strokeStyle = "#26715b";
+    const seriesColor = tok("--chart-1", tok("--primary", "#26715b"));
+    ctx.fillStyle = seriesColor;
+    ctx.strokeStyle = seriesColor;
     ctx.lineWidth = 3;
     ctx.beginPath();
     points.forEach(([label, v], i) => {

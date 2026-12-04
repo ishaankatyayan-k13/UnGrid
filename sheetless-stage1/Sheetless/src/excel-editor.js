@@ -27,7 +27,6 @@ import "@univerjs/preset-sheets-table/lib/index.css";
 const $ = (id) => document.getElementById(id);
 const bridge = parent.sheetlessExcel;
 const XLSX = parent.XLSX;
-const numeric = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
 const node = (tag, value) =>
   Object.assign(document.createElement(tag), { textContent: value });
 const report = (message) => {
@@ -64,107 +63,8 @@ const { univer, univerAPI: api } = createUniver({
     UniverSheetsTablePreset(),
   ],
 });
-function worksheet(name, rows, types) {
-  const id = crypto.randomUUID(),
-    cellData = {};
-  rows.forEach((row, r) => {
-    cellData[r] = {};
-    row.forEach((v, c) => {
-      if (v !== "")
-        cellData[r][c] =
-          r > 0 && types[c] === "number" && numeric.test(v)
-            ? { v: Number(v), t: 2 }
-            : { v, t: 1 };
-    });
-  });
-  return {
-    id,
-    name,
-    rowCount: Math.max(1000, rows.length + 10),
-    columnCount: Math.max(26, rows[0].length + 2),
-    cellData,
-  };
-}
-function project(sheet) {
-  let height = 1,
-    width = 1;
-  for (const [r, row] of Object.entries(sheet.cellData || {}))
-    for (const [c, cell] of Object.entries(row || {})) {
-      if (cell && (cell.v != null || cell.f || cell.p)) {
-        height = Math.max(height, +r + 1);
-        width = Math.max(width, +c + 1);
-      }
-    }
-  if (height > 50001 || width > 256 || height * width > 750000)
-    throw Error(
-      "The active sheet exceeds the workspace limit. Download XLSX or select a smaller sheet to apply.",
-    );
-  const data = Array.from({ length: height }, (_, r) =>
-    Array.from({ length: width }, (_, c) => {
-      const cell = sheet.cellData?.[r]?.[c];
-      return String(cell?.p?.body?.dataStream?.trimEnd() ?? cell?.v ?? "");
-    }),
-  );
-  const used = new Set(),
-    headers = data.shift().map((v, c) => {
-      const base = v.trim() || "Column " + XLSX.utils.encode_col(c);
-      let key = base,
-        i = 2;
-      while (used.has(key.toLowerCase())) key = base + " " + i++;
-      used.add(key.toLowerCase());
-      return key;
-    });
-  const types = headers.map((_, c) =>
-    data.some((r) => r[c] !== "") &&
-    data.every(
-      (r, i) =>
-        r[c] === "" ||
-        (numeric.test(r[c]) && sheet.cellData?.[i + 1]?.[c]?.t !== 1),
-    )
-      ? "number"
-      : "text",
-  );
-  return { headers, types, rows: data };
-}
-function fromWorkspace() {
-  const rows = [source.sheet.headers, ...source.sheet.rows];
-  const saved = source.excel;
-  if (saved?.book?.sheets?.[saved.active]) {
-    const book = saved.book,
-      previous = project(book.sheets[saved.active]);
-    if (
-      JSON.stringify([previous.headers, ...previous.rows]) ===
-      JSON.stringify(rows)
-    )
-      return saved;
-    let name = "Workspace",
-      n = 2;
-    const names = new Set(
-      Object.values(book.sheets).map((s) => s.name.toLowerCase()),
-    );
-    while (names.has(name.toLowerCase())) name = "Workspace " + n++;
-    const fresh = worksheet(name, rows, source.sheet.types);
-    book.sheets[fresh.id] = fresh;
-    book.sheetOrder.push(fresh.id);
-    report(
-      "Workspace changes opened on " +
-        name +
-        ". Your earlier formulas remain on their original sheet.",
-    );
-    return { book, active: fresh.id };
-  }
-  const sheet = worksheet("Sheet1", rows, source.sheet.types);
-  return {
-    book: {
-      id: crypto.randomUUID(),
-      name: source.title,
-      sheetOrder: [sheet.id],
-      sheets: { [sheet.id]: sheet },
-    },
-    active: sheet.id,
-  };
-}
-const initial = fromWorkspace();
+const {worksheet, project, fromWorkspace, deliver, encodeBook} = parent.ExcelDownload;
+const initial = fromWorkspace(source, report);
 let book = api.createWorkbook(initial.book);
 const charts = installCharts(() => book, source.excel?.charts);
 book.setActiveSheet(book.getSheetBySheetId(initial.active));
@@ -273,41 +173,14 @@ $("discard").onclick = () => {
   if (confirm("Discard changes made since opening the workbook editor?"))
     bridge.close();
 };
-$("exportFile").onclick = run(async () => {
-  const data = await snapshot(),
-    out = XLSX.utils.book_new();
-  for (const id of data.sheetOrder) {
-    const s = data.sheets[id],
-      ws = {};
-    let maxR = 0,
-      maxC = 0;
-    for (const [r, row] of Object.entries(s.cellData || {}))
-      for (const [c, v] of Object.entries(row || {})) {
-        if (!v || (v.v == null && !v.f && !v.p)) continue;
-        const value = v.p?.body?.dataStream?.trimEnd() ?? v.v;
-        const type = v.t === 3 ? "b" : typeof value === "number" ? "n" : "s";
-        const cell = { t: type, v: type === "b" ? !!value : (value ?? "") };
-        if (v.f) cell.f = v.f.replace(/^=/, "");
-        const style = typeof v.s === "string" ? data.styles?.[v.s] : v.s;
-        if (style?.n?.pattern) cell.z = style.n.pattern;
-        ws[XLSX.utils.encode_cell({ r: +r, c: +c })] = cell;
-        maxR = Math.max(maxR, +r);
-        maxC = Math.max(maxC, +c);
-      }
-    ws["!merges"] = (s.mergeData || []).map((m) => ({
-      s: { r: m.startRow, c: m.startColumn },
-      e: { r: m.endRow, c: m.endColumn },
-    }));
-    ws["!ref"] = XLSX.utils.encode_range({
-      s: { r: 0, c: 0 },
-      e: { r: maxR, c: maxC },
-    });
-    XLSX.utils.book_append_sheet(out, ws, s.name);
-  }
-  XLSX.writeFile(
-    out,
-    (data.name || "Sheetless").replace(/\.xlsx$/i, "") + ".xlsx",
-  );
+// Keep the original OOXML package for an untouched import, including parts
+// the editor cannot reconstruct (for example chart drawings and validation).
+let importedOriginal;
+const signature = data => JSON.stringify([data.sheetOrder, data.sheets, data.styles, data.resources, charts]);
+$("exportFile").onclick = () => deliver($("exportFile"), async () => {
+  const data = await snapshot();
+  if (importedOriginal?.signature === signature(data)) return importedOriginal.file;
+  return encodeBook(data);
 });
 $("importFile").onclick = () => $("file").click();
 $("file").onchange = run(async () => {
@@ -364,6 +237,7 @@ $("file").onchange = run(async () => {
   });
   api.disposeUnit(old.getId());
   charts.length = 0;
+  importedOriginal = { file, signature: signature(await snapshot()) };
   report("Opened " + file.name);
 });
 $("tools").inert = false;

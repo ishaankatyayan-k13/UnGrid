@@ -11,9 +11,10 @@
     "call:stage2": "node server.cjs --stage=2",
     "call:stage3": "node server.cjs --stage=3",
     "call:local": "node build.mjs && node call-local.mjs",
-    "test": "node --test test/stage1.cjs test/collaboration.mjs test/workflows.cjs test/call-room.mjs test/business.mjs",
+    "test": "node --test test/stage1.cjs test/collaboration.mjs test/workflows.cjs test/call-room.mjs test/business.mjs test/deck.mjs",
     "test:business-browser": "node test/business-browser.mjs",
     "test:call-browser": "node test/call-browser.mjs",
+    "test:deck-browser": "node test/deck-browser.mjs",
     "test:excel-browser": "node test/excel-browser.mjs"
   },
   "dependencies": {

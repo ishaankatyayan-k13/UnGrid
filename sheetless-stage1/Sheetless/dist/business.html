@@ -1,1 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Business Intelligence · Sheetless</title><link rel="stylesheet" href="business.css"></head><body><aside><a class="brand" href="/">◧ &nbsp; Sheetless</a><nav aria-label="Business modules"></nav></aside><main><header><button id="menu" aria-label="Toggle navigation">☰</button><span>Business workspace</span><strong id="source">No dataset</strong><button id="theme" aria-label="Toggle dark mode">◐</button></header><div class="wrap"><h1 id="title"></h1><section id="filters"></section><article id="view"></article></div></main><script src="xlsx.full.min.js"></script><script src="business.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Business Intelligence · Sheetless</title>
+  <script>
+    (() => {
+      try {
+        const d = document.documentElement;
+        const raw = localStorage.getItem('sheetless-appearance-v1');
+        const p = raw ? JSON.parse(raw) : {};
+        const norm = t => t === 'forest' ? 'light' : t === 'midnight' ? 'dark' : ['light', 'gray', 'dark', 'sepia', 'high-contrast'].includes(t) ? t : null;
+        let theme = norm(p.theme) || norm(localStorage.getItem('sheetless-theme'));
+        if (p.autoSchedule) {
+          const toM = s => { const a = String(s || '').split(':'); return (+a[0] || 0) * 60 + (+a[1] || 0); };
+          const cur = new Date().getHours() * 60 + new Date().getMinutes();
+          const s = toM(p.scheduleStart || '19:00'), e = toM(p.scheduleEnd || '07:00');
+          const night = s < e ? (cur >= s && cur < e) : (cur >= s || cur < e);
+          theme = night ? 'dark' : (theme === 'dark' ? 'light' : (theme || 'light'));
+        } else if ((!raw && !theme) || p.themeSource === 'system') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        d.dataset.theme = theme || 'light';
+        d.dataset.accent = ['forest', 'ocean', 'amber', 'plum', 'rose'].includes(p.accent) ? p.accent : 'forest';
+        d.dataset.density = ['compact', 'comfortable', 'spacious'].includes(p.density) ? p.density : 'comfortable';
+        d.dataset.font = ['sans', 'serif', 'readable', 'mono'].includes(p.font) ? p.font : (localStorage.getItem('sheetless-font') === 'serif' ? 'serif' : 'sans');
+        d.dataset.motion = (p.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduced' : 'normal';
+        d.dataset.focus = p.focus ? 'on' : 'off';
+        const deckBeh = ['auto', 'always', 'compact'].includes(p.deckBehavior) ? p.deckBehavior : 'auto';
+        const deckPin = localStorage.getItem('sheetless-deck-pin') === '1';
+        d.dataset.deckBehavior = deckBeh;
+        d.dataset.deckState = (deckPin || deckBeh === 'always') ? 'pinned' : 'collapsed';
+        if (p.fontSize) d.style.setProperty('--font-size-base', p.fontSize + 'px');
+        if (p.lineHeight) d.style.setProperty('--line-height', String(p.lineHeight));
+        if (p.warm) d.style.setProperty('--warm-strength', (Number(p.warm) / 100).toFixed(2));
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="theme-tokens.css">
+  <link rel="stylesheet" href="business.css">
+  <link rel="stylesheet" href="download.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <aside>
+    <a class="brand" href="/">◧ &nbsp; Sheetless</a>
+    <nav aria-label="Business modules"></nav>
+  </aside>
+  <main>
+    <button id="menu" class="biMenuBtn" type="button" aria-label="Toggle navigation">☰</button>
+    <header>
+      <span>Business workspace</span>
+      <strong id="source">No dataset</strong>
+      <div class="headerTools">
+        <button id="theme" class="themeCycleBtn" data-theme-cycle type="button" aria-label="Switch theme mode"><span class="themeCycleLabel">Light</span></button>
+        <button id="appearance" class="appearanceTrigger" data-appearance-open type="button" aria-label="Appearance settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20c1.3 0 2-.8 2-2 0-.5-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.2A4.8 4.8 0 0 0 22 10.5C22 5.8 17.5 2 12 2z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8.5" r="1"/><circle cx="17" cy="13" r="1"/></svg><span>Appearance</span></button>
+      </div>
+    </header>
+    <div class="wrap">
+      <h1 id="title"></h1>
+      <section id="filters"></section>
+      <article id="view"></article>
+    </div>
+  </main>
+  <script src="xlsx.full.min.js"></script>
+  <script src="appearance.js"></script>
+  <script src="download.js"></script>
+  <script src="business.js"></script>
+  <script src="entitlements.js"></script>
+  <script src="deck-core.js"></script>
+  <script src="command-registry.js"></script>
+  <script src="deck.js"></script>
+</body>
+</html>

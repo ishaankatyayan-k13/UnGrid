@@ -1,0 +1,10 @@
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 var(--font-family, system-ui), sans-serif; }
+.login { min-height: 100svh; display: grid; place-items: center; padding: 1rem; box-sizing: border-box; }
+.login section { width: min(100%, 25rem); box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(1.5rem,5vw,2.5rem); }
+.brand { font-weight: 650; color: var(--primary); }
+h1 { margin: 1.1rem 0 .5rem; font-size: clamp(1.7rem,5vw,2.2rem); line-height: 1.13; }
+p { color: var(--text-muted); }
+form button { width: 100%; min-height: 46px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
+button:disabled { cursor: default; }
+.privacy { font-size: .9rem; }

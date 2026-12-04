@@ -1,3 +1,4 @@
+import { entitlementsFor, normalizeAccountType } from './entitlements.mjs';
 const uuid = () => crypto.randomUUID();
 const isID = v => typeof v==='string' && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(v);
 const check = (condition,msg,status=400) => { if (!condition) throw Object.assign(new Error(msg),{status}); };
@@ -27,7 +28,21 @@ export async function backend(req,env){
     const user=req.headers.get('oai-authenticated-user-id');
     check(user,'Sign in to use your workspace.',401);
     const db=env.BUCKET,home='users/'+encodeURIComponent(user)+'/';
-    if(path==='/api/me')return response({name:req.headers.get('oai-authenticated-user-email')||'Preview account',local:!!env.LOCAL});
+    if(path==='/api/me'){
+      const tier=req.headers.has('oai-authenticated-account-type')
+        ? normalizeAccountType(req.headers.get('oai-authenticated-account-type'),{defaultType:'self'})
+        : (env.LOCAL?'team':'self');
+      const ent=entitlementsFor(tier);
+      return response({
+        name:req.headers.get('oai-authenticated-user-name')||req.headers.get('oai-authenticated-user-email')||'Preview account',
+        givenName:req.headers.get('oai-authenticated-user-given')||'',
+        email:req.headers.get('oai-authenticated-user-email')||'',
+        picture:req.headers.get('oai-authenticated-user-picture')||'',
+        accountType:ent.accountType,
+        entitlements:ent,
+        local:!!env.LOCAL
+      });
+    }
     if(path==='/api/library' && req.method==='GET'){
       const items=await objects(db,home+'library/');
       return response(items.map(o=>({id:o.key.split('/').pop(),...o.customMetadata})).sort((a,b)=>b.time.localeCompare(a.time)));
@@ -36,12 +51,20 @@ export async function backend(req,env){
     if(item && isID(item[1]) && req.method==='GET'){
       const data=await read(db,home+'library/'+item[1]);check(data,'Saved item could not be found in your account.',404);return response(data);
     }
+    if(path==='/api/preferences' && req.method==='GET'){
+      return response({preferences:(await read(db,home+'preferences'))||null});
+    }
     check(req.method==='POST' && req.headers.get('origin')===url.origin && req.headers.get('content-type')?.startsWith('application/json'),'Use the workspace to make this change.',403);
     const limit=['/api/library','/api/rooms/create','/api/rooms/present'].includes(path)?16000000:80000;
     const reader=req.body?.getReader();check(reader,'Request is empty.');
     let size=0,raw='',decoder=new TextDecoder();
     for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'Split this file into smaller projects.',413);raw+=decoder.decode(value,{stream:true});}
     const data=JSON.parse(raw+decoder.decode());
+    if(path==='/api/preferences'){
+      check(data.preferences && typeof data.preferences==='object' && !Array.isArray(data.preferences),'Invalid appearance preferences.');
+      await put(db,home+'preferences',data.preferences);
+      return response({ok:true});
+    }
     if(path==='/api/pet'){
       check(Array.isArray(data.messages) && data.messages.length>0 && data.messages.length<=9 &&
         data.messages.every(m=>['user','assistant'].includes(m?.role) && typeof m.content==='string' && m.content.trim() && m.content.length<=4000) &&
@@ -73,6 +96,9 @@ export async function backend(req,env){
     }
     const rid=data.room, peer=data.peer;
     if(path==='/api/rooms/create'||path==='/api/rooms/join'){
+      if(req.headers.get('oai-authenticated-account-type')==='self'){
+        check(false,'Available for Team accounts.',403);
+      }
       check(validName(data.name),'Enter a display name.');
       const host=path.endsWith('/create'),room=host?uuid():rid;
       check(isID(room),'Enter a valid room code.');
