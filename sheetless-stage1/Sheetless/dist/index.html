@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#174b36">
+  <title>Sales workspace · Sheetless</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23174b36'/%3E%3Cpath d='M7 9h18v14H7z M7 14h18 M13 14v9 M19 14v9' fill='none' stroke='%23a8e9c4' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="call.css">
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="book.css">
+  <script defer src="engine.js"></script>
+  <script defer src="export.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="xlsx.full.min.js"></script>
+  <script defer src="formats.js"></script>
+  <script defer src="workspace.js"></script>
+  <script defer src="match.js"></script>
+  <script defer src="call-sheet.js"></script>
+  <link rel="stylesheet" href="room.css">
+  <script defer src="call-room.bundle.js"></script>
+  <script defer src="book.js"></script>
+</head>
+<body>
+  <header class="titlebar">
+    <div class="identity">
+      <span class="logo" aria-hidden="true">▦</span>
+      <span class="brandName">Sheetless</span>
+      <b>/</b>
+      <span id="filename">Shop sales</span>
+      <span id="sampleBadge" class="sampleBadge">Sample</span>
+    </div>
+    <div class="topActions">
+      <button id="projects" type="button" title="Saved projects"><i data-icon="folder"></i><span>Projects</span></button>
+      <button id="meeting" type="button"><i data-icon="video"></i><span>Call room</span></button>
+      <button id="export" type="button"><i data-icon="download"></i><span>Export</span></button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Workspace ribbon tabs">
+    <button id="fileTab" type="button">File</button>
+    <button data-tab="home" type="button" aria-pressed="true">Home</button>
+    <a href="/business.html" style="padding:7px 10px;color:inherit;font-weight:650">Business intelligence</a>
+    <button id="excelOpen" type="button">Excel workbook</button>
+    <button id="excelFormulas" type="button">Formula table</button>
+    <button data-tab="data" type="button" aria-pressed="false">Data</button>
+    <button data-tab="view" type="button" aria-pressed="false">View</button>
+    <button id="toggleStudio" type="button" aria-pressed="true"><i data-icon="spark"></i><span>Command studio</span></button>
+  </div>
+
+  <section class="ribbon" aria-label="Workbook controls">
+    <div data-panel="home">
+      <div class="group">
+        <div>
+          <button id="undo" type="button" title="Undo (Ctrl+Z)" disabled><i data-icon="undo"></i> Undo</button>
+          <button id="redo" type="button" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        </div>
+        <small>History</small>
+      </div>
+      <div class="group">
+        <div>
+          <button id="copy" type="button" title="Copy selected cell">▣ Copy cell</button>
+          <button id="edit" type="button" title="Edit selected cell (F2)">✎ Edit cell</button>
+        </div>
+        <small>Clipboard &amp; editing</small>
+      </div>
+      <div class="group">
+        <div>
+          <button id="addRow" type="button" title="Add a blank row at the end">+ Row</button>
+          <button id="addCol" type="button" title="Add a new column">+ Column</button>
+        </div>
+        <small>Structure</small>
+      </div>
+      <div class="group">
+        <div>
+          <button data-op="asc" type="button" title="Sort selected column A to Z">A↓ Sort up</button>
+          <button data-op="desc" type="button" title="Sort selected column Z to A">Z↓ Sort down</button>
+        </div>
+        <small>Sort selection</small>
+      </div>
+      <div class="group">
+        <div>
+          <button data-op="filter" type="button" title="Filter rows by column value">▽ Filter</button>
+          <button data-op="clean" type="button" title="Trim extra spaces in text cells">✧ Clean text</button>
+        </div>
+        <small>Data tools</small>
+      </div>
+    </div>
+
+    <div data-panel="data" hidden>
+      <div class="group">
+        <div>
+          <button id="import" type="button"><i data-icon="upload"></i> Import or paste</button>
+          <button id="matchTool" type="button">⇄ Match tables</button>
+        </div>
+        <small>Sources</small>
+      </div>
+      <div class="group">
+        <div>
+          <button id="recipes" type="button">★ Recipes</button>
+        </div>
+        <small>Automation</small>
+      </div>
+      <div class="group">
+        <div>
+          <button data-op="upper" type="button">AA Uppercase</button>
+          <button data-op="lower" type="button">aa Lowercase</button>
+        </div>
+        <small>Transform text</small>
+      </div>
+    </div>
+
+    <div data-panel="view" hidden>
+      <div class="group">
+        <div>
+          <button id="appearance" type="button">◐ Appearance</button>
+          <button id="gridlines" type="button" aria-pressed="true">▦ Gridlines</button>
+        </div>
+        <small>Workspace</small>
+      </div>
+      <div class="group">
+        <div>
+          <button id="historyNav" type="button"><i data-icon="history"></i> Change history <span id="navCount" class="badgeCount">0</span></button>
+        </div>
+        <small>Audit log</small>
+      </div>
+    </div>
+  </section>
+
+  <div class="valuebar">
+    <output id="address" title="Active cell address">A1</output>
+    <i aria-hidden="true">ƒx</i>
+    <input id="cellValue" autocomplete="off" placeholder="Select any cell to view or edit its value" aria-label="Selected cell value. Press Enter to save.">
+  </div>
+
+  <main class="book">
+    <section class="worksheet">
+      <div class="grid" tabindex="0" aria-label="Worksheet cells">
+        <table id="table"></table>
+      </div>
+      <div class="sheetTabs">
+        <span class="sheetTabIcon" aria-hidden="true">▦</span>
+        <button id="sheetNav" type="button">Shop sales</button>
+        <span id="selectionStats" class="selectionStats"></span>
+        <div class="pager">
+          <button id="prev" type="button" aria-label="Previous page">‹</button>
+          <button id="next" type="button" aria-label="Next page">›</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="studio" id="studioPanel" aria-label="Command studio">
+      <div class="studioHead">
+        <span class="sparkIcon"><i data-icon="spark"></i></span>
+        <h1>Command studio</h1>
+        <button id="hideStudio" type="button" aria-label="Close command studio">×</button>
+      </div>
+      <div class="studioBody">
+        <div class="eyebrow">Sheet assistant</div>
+        <h2>What would you like <br>to do?</h2>
+        <p>Describe a change in everyday words. Preview the result before applying it to your sheet.</p>
+        <form id="commandForm">
+          <label for="query">Your command</label>
+          <textarea id="query" maxlength="1600" placeholder="e.g. Sort Amount from highest to lowest"></textarea>
+          <small class="cmdHint">Enter to preview · Shift+Enter for new line</small>
+          <div class="cmdControls">
+            <button id="voice" type="button" aria-label="Dictate command" title="Dictate command"><i data-icon="mic"></i></button>
+            <button class="primary" id="previewCmd" type="submit">Preview change →</button>
+          </div>
+        </form>
+        <h3>Try a command</h3>
+        <div id="suggestions"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span class="ready" aria-hidden="true">●</span>
+    <span id="status" role="status">Ready</span>
+    <span id="accountBadge" class="accountBadge"><span id="accountName">Local workspace</span></span>
+    <span id="filemeta"></span>
+    <span id="range"></span>
+  </footer>
+
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="dialogHead">
+      <h2 id="modalTitle"></h2>
+      <button class="close" type="button" aria-label="Close dialog">×</button>
+    </div>
+    <div id="modalBody"></div>
+    <div id="modalActions"></div>
+  </dialog>
+</body>
+</html>

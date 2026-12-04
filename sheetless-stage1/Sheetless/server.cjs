@@ -1,0 +1,1 @@
+const { spawnSync } = require('node:child_process'); process.chdir(__dirname); const build = spawnSync(process.execPath, ['build.mjs'], {stdio:'inherit'}); if (build.status) process.exit(build.status); import('./preview.mjs');

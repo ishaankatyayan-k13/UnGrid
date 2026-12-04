@@ -1,0 +1,351 @@
+/* Workbook shell --------------------------------------------------------- */
+:root{
+  --book-paper:#fff;
+  --book-wash:#eef3ef;
+  --book-line:#d6e1da;
+  --book-line-soft:#e6ede8;
+  --book-ink:#1a302e;
+  --book-muted:#5d7067;
+  --book-green:#155241;
+  --book-green-2:#1d6b53;
+  --book-gold:#d39534;
+  --book-selection:#e4f1e7;
+  --book-range:#edf6ef;
+  --book-shadow:0 1px 2px #16392a0d,0 8px 24px #16392a08;
+}
+html[data-theme=midnight]{
+  --book-paper:#223234;
+  --book-wash:#172326;
+  --book-line:#3d554c;
+  --book-line-soft:#30463e;
+  --book-ink:#e3efea;
+  --book-muted:#a9c0b5;
+  --book-green:#8fd6ae;
+  --book-green-2:#a8e9c4;
+  --book-gold:#e0ad57;
+  --book-selection:#2f4a3d;
+  --book-range:#293e38;
+  --book-shadow:none;
+}
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;background:var(--book-wash);color:var(--book-ink)}
+[hidden]{display:none!important}
+
+/* Title bar -------------------------------------------------------------- */
+header.titlebar{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  height:54px;
+  padding:0 18px;
+  gap:14px;
+  background:var(--book-paper);
+  border-bottom:1px solid var(--book-line);
+  font-size:13px;
+}
+.identity{display:flex;align-items:center;gap:9px;min-width:0;font-weight:650;letter-spacing:-.2px}
+.identity .logo{
+  display:grid;place-items:center;width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(145deg,#1d6b53,#123831);color:#d8f5e3;font-size:17px;
+  box-shadow:inset 0 1px #ffffff22;
+}
+.identity b{color:#a4b5ad;font-weight:400}
+.identity #filename{color:var(--book-muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.sampleBadge{font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;background:#e5f2ea;color:var(--book-green);border:1px solid #c7dfd0;flex:none}
+.sampleBadge[hidden]{display:none}
+html[data-theme=midnight] .sampleBadge{background:#29463b;color:#bfead0;border-color:#3d6354}
+.topActions{display:flex;align-items:center;gap:8px;margin-left:auto}
+header.titlebar button{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--book-line);
+  border-radius:6px;background:var(--book-paper);color:var(--book-ink);font-size:13px;font-weight:550;
+  transition:background .12s,border-color .12s;
+}
+header.titlebar button:hover{background:#f0f6f2;border-color:#b9ccc0}
+header.titlebar button i svg{width:16px;height:16px}
+#meeting{border-color:#bfd8c9;color:var(--book-green)}
+
+/* Ribbon tabs ------------------------------------------------------------ */
+.tabs{
+  flex:0 0 auto;display:flex;align-items:stretch;gap:2px;padding:0 18px;
+  background:var(--book-paper);border-bottom:1px solid var(--book-line);overflow-x:auto;
+}
+.tabs button{
+  position:relative;border:0;background:none;color:var(--book-muted);padding:9px 14px 10px;
+  font-size:13px;font-weight:550;white-space:nowrap;border-bottom:2px solid transparent;
+}
+.tabs button:hover{color:var(--book-green);background:#f3f8f5}
+.tabs button[aria-pressed=true]{color:var(--book-green);border-bottom-color:var(--book-green);font-weight:650}
+#fileTab{color:var(--book-green);font-weight:650}
+#toggleStudio{display:inline-flex;align-items:center;gap:7px;margin-left:auto;border-bottom-color:transparent!important}
+#toggleStudio i svg{width:15px;height:15px}
+#toggleStudio[aria-expanded=false]{color:var(--book-green);background:#e8f3eb;border-radius:6px;margin-block:5px}
+
+/* Ribbon panels ---------------------------------------------------------- */
+.ribbon{
+  flex:0 0 auto;min-height:66px;padding:7px 18px;display:flex;align-items:stretch;gap:0;
+  background:#f8fbf9;border-bottom:1px solid var(--book-line);overflow-x:auto;
+}
+.ribbon [data-panel]{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:50px}
+.ribbon .group{
+  display:flex;flex-direction:column;justify-content:center;padding:0 13px;
+  border-right:1px solid var(--book-line-soft);
+}
+.ribbon .group:first-child{padding-left:0}
+.ribbon .group:last-child{border-right:0}
+.ribbon .group>div{display:flex;align-items:center;gap:3px}
+.ribbon .group small{
+  display:block;margin-top:3px;font-size:10px;font-weight:650;letter-spacing:.7px;
+  text-transform:uppercase;color:#83968c;white-space:nowrap;
+}
+.ribbon button{
+  display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:6px;
+  background:transparent;color:#33473f;padding:5px 8px;font-size:12.5px;font-weight:500;
+  white-space:nowrap;transition:background .12s,border-color .12s;
+}
+.ribbon button:hover:not(:disabled){background:#e9f2ec;border-color:#d3e2d8}
+.ribbon button:active:not(:disabled){background:#dcebe1}
+.ribbon button i svg{width:15px;height:15px}
+.ribbon button[aria-pressed=false]{color:#9aa9a1}
+.badgeCount{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--book-green);color:#fff;font-size:10.5px;font-weight:700}
+html[data-theme=midnight] .badgeCount{color:#12251e}
+#undo,#redo{font-variant-numeric:tabular-nums}
+
+/* Formula bar ------------------------------------------------------------ */
+.valuebar{
+  flex:0 0 auto;display:flex;align-items:center;gap:2px;height:40px;padding:0 18px;
+  background:var(--book-paper);border-bottom:1px solid var(--book-line);
+}
+#address{
+  min-width:62px;padding:4px 8px;border:1px solid var(--book-line);border-radius:5px;
+  background:#f2f7f4;color:var(--book-green);font:600 12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  text-align:center;font-variant-numeric:tabular-nums;
+}
+.valuebar>i{display:grid;place-items:center;width:30px;color:#8aa096;font:italic 600 14px Georgia,serif;text-align:center}
+#cellValue{
+  flex:1;min-width:0;border:0;background:transparent;color:var(--book-ink);
+  padding:6px 8px;font-size:13.5px;border-radius:4px;
+}
+#cellValue:focus{background:#f5faf7;outline:2px solid #cfe3d6;outline-offset:-1px}
+html[data-theme=midnight] #cellValue:focus{background:#1c2c2a}
+
+/* Worksheet -------------------------------------------------------------- */
+main.book{
+  flex:1 1 auto;margin-left:0;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px,340px);
+  gap:14px;padding:14px 18px;overflow:hidden;
+}
+main.book.studioHidden{grid-template-columns:minmax(0,1fr)}
+.worksheet{
+  min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--book-paper);border:1px solid var(--book-line);border-radius:10px;box-shadow:var(--book-shadow);
+}
+main.book .grid{
+  flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;
+  scrollbar-color:#b9ccc0 transparent;
+}
+#table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;text-align:left}
+#table td,#table th{
+  padding:8px 12px;border-bottom:1px solid var(--book-line-soft);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;min-width:86px;max-width:340px;
+}
+#table th{
+  position:sticky;top:0;z-index:3;background:#eff5f1;color:#41584d;font-size:12.5px;
+  font-weight:650;letter-spacing:.1px;user-select:none;
+}
+#table td:first-child,#table th:first-child{
+  position:sticky;left:0;z-index:2;min-width:44px;width:44px;text-align:center;
+  background:#f7f9f7;color:#7d8e84;border-right:1px solid var(--book-line-soft);
+  font-variant-numeric:tabular-nums;user-select:none;
+}
+#table th:first-child{z-index:4;background:#eaf1ec}
+#table th.colhead{cursor:pointer}
+#table th.colhead:hover{background:#e4efe7}
+#table th.colhead.sel{background:#d8ebde;color:#123831}
+#table td.rowhead{cursor:pointer}
+#table td.rowhead:hover{background:#edf5ef}
+#table td.rowhead.sel{background:#d8ebde;color:#123831;font-weight:600}
+#table td.cell{cursor:cell}
+#table td.cell:hover{background:#f7fbf8}
+#table tbody tr:hover td.cell:not(.active):not(.range){background:#f7fbf8}
+#table td.range{background:var(--book-range)}
+#table td.active{
+  background:var(--book-paper);outline:2px solid var(--book-green);outline-offset:-2px;
+  position:relative;z-index:1;
+}
+#table td.editing{padding:0;background:var(--book-paper);outline:0}
+#table .cellEditor{
+  width:100%;min-width:86px;border:0;border-radius:0;background:var(--book-paper);color:var(--book-ink);
+  padding:8px 12px;font:inherit;outline:2px solid var(--book-green);outline-offset:-2px;
+}
+#table .num{text-align:right;font-variant-numeric:tabular-nums}
+#table .pill{pointer-events:none}
+#table td.emptyCell{position:static!important;width:auto!important;min-width:0!important;max-width:none!important;text-align:center!important;padding:28px 16px!important;color:var(--book-muted)!important;background:transparent!important;border-right:0!important;font-style:italic}
+.sortMark{margin-left:6px;font-size:9px;color:var(--book-green);vertical-align:1px}
+#table.no-gridlines td,#table.no-gridlines th{border-bottom-color:transparent}
+#table.no-gridlines th{box-shadow:0 1px 0 var(--book-line-soft)}
+#table.no-gridlines td.rowhead,#table.no-gridlines th:first-child{border-right-color:transparent}
+
+.sheetTabs{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 8px;
+  border-top:1px solid var(--book-line);background:#fafcfb;font-size:12px;color:#7c8f84;
+}
+.sheetTabs>.sheetTabIcon{display:grid;place-items:center;width:26px;height:26px;color:#7f9589;font-size:14px;flex:none}
+.sheetTabs #sheetNav{
+  border:1px solid transparent;border-radius:5px;background:#e8f2eb;color:var(--book-green);
+  padding:4px 10px;font-size:12px;font-weight:600;
+}
+.sheetTabs #sheetNav:hover{border-color:#bcd6c6}
+.selectionStats{margin-left:8px;font-size:11.5px;color:var(--book-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sheetTabs>div{margin-left:auto;display:flex;gap:3px;flex:none}
+.sheetTabs button:not(#sheetNav){
+  display:grid;place-items:center;width:26px;height:26px;border:1px solid transparent;border-radius:5px;
+  background:transparent;color:#5c7166;font-size:17px;line-height:1;padding:0;
+}
+.sheetTabs button:not(#sheetNav):hover:not(:disabled){background:#eaf2ed;border-color:#d5e3da}
+
+/* Command studio --------------------------------------------------------- */
+.studio{
+  min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto;
+  background:var(--book-paper);border:1px solid var(--book-line);border-radius:10px;box-shadow:var(--book-shadow);
+}
+.studioHead{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--book-line);flex:0 0 auto}
+.sparkIcon{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:#e6f2e9;color:#2b6c4c}
+.sparkIcon i svg{width:17px;height:17px}
+.studioHead h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.35px}
+#hideStudio{
+  margin-left:auto;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:6px;
+  background:transparent;color:#7c9085;font-size:20px;line-height:1;padding:0 0 2px;
+}
+#hideStudio:hover{background:#eef5f0;color:#2c4c3f}
+.studioBody{padding:18px;display:flex;flex-direction:column;min-height:0}
+.studioBody>.eyebrow{color:var(--book-green-2);font-size:11px}
+.studioBody h2{font-size:25px;line-height:1.15;font-weight:620;letter-spacing:-1.1px;margin:7px 0 9px}
+.studioBody>p{font-size:13.5px;line-height:1.55;color:var(--book-muted)}
+.studio form{
+  display:block;background:none;border:0;border-radius:0;padding:0;box-shadow:none;margin-top:16px;
+}
+.studio form label{display:block;margin:0 0 5px;font-size:11px;font-weight:650;letter-spacing:.5px;text-transform:uppercase;color:#7f9388}
+#query{
+  width:100%;min-height:104px;max-height:34vh;resize:vertical;display:block;margin:0;
+  border:1px solid #bdd0c2;border-radius:8px;background:#fbfdfb;color:var(--book-ink);
+  padding:10px 12px;font-size:13.5px;line-height:1.5;
+}
+#query:focus{border-color:#7fa78d;outline:3px solid #d9ecdf;outline-offset:0}
+#query::placeholder{color:#82958a}
+.cmdHint{display:block;margin-top:5px;font-size:11px;color:var(--book-muted)}
+.studio form>div{display:flex;align-items:center;gap:7px;margin-top:8px}
+#voice{
+  display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #bdd0c2;
+  border-radius:7px;background:var(--book-paper);color:#476b58;
+}
+#voice:hover:not(:disabled){background:#eff7f2}
+#voice i svg{width:17px;height:17px}
+#previewCmd{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--book-green);
+  border-radius:7px;background:var(--book-green);color:#fff;padding:8px 13px;font-size:13px;font-weight:600;
+}
+#previewCmd:hover{background:#0e4133;border-color:#0e4133}
+.studioBody h3{margin:20px 0 8px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#81958a}
+#suggestions{display:grid;gap:6px}
+#suggestions button{
+  display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;
+  border:1px solid #dce7e0;border-radius:7px;background:#f8fbf9;color:#2f4a40;
+  padding:8px 10px;font-size:12.5px;font-weight:500;white-space:normal;
+}
+#suggestions button:hover{border-color:#a9c8b6;background:#eef7f1}
+#suggestions button::before{content:"›";margin-right:7px;color:#7ca58d;font-weight:700}
+
+/* Footer ----------------------------------------------------------------- */
+footer{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;min-height:31px;padding:5px 18px;
+  background:var(--book-paper);border-top:1px solid var(--book-line);font-size:12px;color:var(--book-muted);
+}
+footer .ready{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#d9efe1;color:#22734d;font-size:10px}
+#status{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4d655a;font-size:12px}
+.accountBadge{padding:2px 8px;border-radius:999px;border:1px solid var(--book-line);background:var(--book-wash);font-size:11px;white-space:nowrap}
+#filemeta{padding-left:10px;border-left:1px solid var(--book-line-soft);white-space:nowrap}
+#range{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:#6d8377}
+
+/* File menu cards -------------------------------------------------------- */
+.fileMenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.fileCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px;border:1px solid var(--book-line);border-radius:9px;background:#f8fbf9;color:var(--book-ink);text-align:left;white-space:normal;transition:border-color .14s,background .14s}
+.fileCard strong{font-size:14px;font-weight:650;color:var(--book-green)}
+.fileCard small{font-size:12px;color:var(--book-muted);line-height:1.4}
+.fileCard:hover{border-color:#9bc0ab;background:#edf6f0}
+html[data-theme=midnight] .fileCard{background:#293e38;border-color:#3d554c}
+html[data-theme=midnight] .fileCard:hover{background:#314a41;border-color:#5c8a72}
+
+/* Dialog refinements ----------------------------------------------------- */
+dialog{box-shadow:0 24px 70px #0b201866}
+dialog h3{margin:14px 0 4px;font-size:14px}
+dialog p{margin:6px 0;font-size:14px;color:#4f6559}
+.dialogGrid table{font-size:12.5px}
+.dialogGrid td,.dialogGrid th{padding:6px 9px;min-width:60px}
+dialog input.field, dialog select, dialog textarea{border:1px solid #b7c9be;border-radius:6px;padding:8px 10px;background:#fff;color:inherit}
+dialog label{font-size:12px;font-weight:600;color:#52695d}
+
+/* Dark theme ------------------------------------------------------------- */
+html[data-theme=midnight] body{background:var(--book-wash);color:var(--book-ink)}
+html[data-theme=midnight] :is(header.titlebar,.tabs,.ribbon,.valuebar,footer,.worksheet,.studio){
+  background:var(--book-paper);border-color:var(--book-line);color:var(--book-ink);
+}
+html[data-theme=midnight] .ribbon{background:#1e2f2b}
+html[data-theme=midnight] :is(.tabs button,.ribbon button,.sheetTabs button,header.titlebar button,#voice,#hideStudio){color:#dcebe4}
+html[data-theme=midnight] :is(.tabs button:hover,.ribbon button:hover:not(:disabled),.sheetTabs button:hover:not(:disabled),header.titlebar button:hover,#voice:hover:not(:disabled),#hideStudio:hover){background:#2c423b;border-color:#3d554c}
+html[data-theme=midnight] .tabs button[aria-pressed=true]{color:var(--book-green)}
+html[data-theme=midnight] #fileTab{color:var(--book-green)}
+html[data-theme=midnight] .ribbon .group small,html[data-theme=midnight] .studio form label,html[data-theme=midnight] .studioBody h3{color:#8fa99b}
+html[data-theme=midnight] #address{background:#1c2c2a;border-color:#3d554c;color:var(--book-green)}
+html[data-theme=midnight] #cellValue{color:var(--book-ink)}
+html[data-theme=midnight] #table th{background:#293e38;color:#cfe0d7}
+html[data-theme=midnight] #table td:first-child,html[data-theme=midnight] #table th:first-child{background:#253a33;color:#a9c0b5;border-color:#3d554c}
+html[data-theme=midnight] #table th.colhead:hover{background:#314a41}
+html[data-theme=midnight] #table th.colhead.sel,html[data-theme=midnight] #table td.rowhead.sel{background:#36594a;color:#eaf4ee}
+html[data-theme=midnight] #table td.cell:hover,html[data-theme=midnight] #table tbody tr:hover td.cell:not(.active):not(.range){background:#293e38}
+html[data-theme=midnight] #table td.range{background:var(--book-range)}
+html[data-theme=midnight] #table td.active{background:var(--book-paper);outline-color:var(--book-green)}
+html[data-theme=midnight] #query{background:#1c2c2a;border-color:#3d554c;color:var(--book-ink)}
+html[data-theme=midnight] #query:focus{border-color:#5c8a72;outline-color:#2f4a3d}
+html[data-theme=midnight] #suggestions button{background:#293e38;border-color:#3d554c;color:#dcebe4}
+html[data-theme=midnight] #suggestions button:hover{background:#314a41;border-color:#5c8a72}
+html[data-theme=midnight] .sheetTabs{background:#1e2f2b}
+html[data-theme=midnight] .sheetTabs #sheetNav{background:#2c463b;color:var(--book-green)}
+html[data-theme=midnight] .sparkIcon{background:#2c463b;color:var(--book-green)}
+html[data-theme=midnight] footer .ready{background:#2c463b;color:var(--book-green)}
+html[data-theme=midnight] :is(#status,#filemeta,#range){color:#a9c0b5}
+html[data-theme=midnight] dialog p{color:#b8cbc1}
+html[data-theme=midnight] dialog input.field,html[data-theme=midnight] dialog select,html[data-theme=midnight] dialog textarea{background:#1c2c2a;border-color:#3d554c;color:var(--book-ink)}
+
+/* Responsive ------------------------------------------------------------- */
+@media(max-width:1040px){
+  main.book{position:relative;grid-template-columns:minmax(0,1fr)}
+  .studio{position:absolute;z-index:8;right:14px;top:14px;bottom:14px;width:min(340px,calc(100% - 28px));box-shadow:0 16px 40px rgba(14,38,28,.22)}
+  .studioBody h2{font-size:22px}
+  .studioBody h2 br{display:none}
+  #query{min-height:76px}
+}
+@media(max-width:720px){
+  header.titlebar{height:48px;padding:0 10px;gap:8px}
+  .identity #filename{max-width:34vw}
+  .sampleBadge,.accountBadge,.selectionStats{display:none}
+  .topActions button{padding:6px 9px;font-size:12px}
+  .topActions button span{display:none}
+  .tabs{padding:0 8px}
+  .tabs button{padding:8px 10px 9px;font-size:12px}
+  .tabs #toggleStudio span{display:none}
+  .ribbon{padding:6px 8px;min-height:54px}
+  .ribbon .group{padding:0 9px}
+  .ribbon .group small{display:none}
+  .ribbon button{font-size:12px;padding:5px 6px}
+  .valuebar{padding:0 10px;height:36px}
+  main.book{padding:8px;gap:8px}
+  .studio{right:8px;top:8px;bottom:8px;width:min(320px,calc(100% - 16px))}
+  .studioBody{padding:14px}
+  footer{padding:5px 10px}
+  #filemeta{display:none}
+  #range{margin-left:auto}
+}
+@media(max-width:460px){
+  .identity b,.identity #filename{display:none}
+  #table td,#table th{padding:7px 9px;min-width:74px}
+}

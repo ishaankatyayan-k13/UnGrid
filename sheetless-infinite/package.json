@@ -1,0 +1,26 @@
+{
+  "name": "sheetless-infinite-stage1",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --configLoader native",
+    "build": "tsc && vite build --configLoader native",
+    "portable": "tsc && vite build --configLoader native && node scripts/make-portable.mjs dist Sheetless-Infinite.html",
+    "preview": "vite preview --configLoader native",
+    "test": "vitest run --no-file-parallelism --configLoader native"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

@@ -1,0 +1,34 @@
+﻿dialog.inCall[open]{position:fixed;inset:0;margin:auto;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;box-sizing:border-box;border:0;border-radius:0;background:#182320;color:#edf4ef;padding:12px 18px;display:flex;flex-direction:column;gap:8px}
+.inCall .dialogHead{margin:0;padding:0;border:0;min-height:32px}
+.inCall .dialogHead h2{font-size:18px;letter-spacing:-.3px}
+.inCall [hidden]{display:none!important}
+.inCall .dialogHead+div{flex:1;min-height:0}
+.inCall .err{margin:0;color:#ffd8ac}
+.inCall .roomFrame{height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;gap:10px;background:#182320;padding:0}
+.callStage{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+.callSheet{min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;color:#263c31;border-radius:12px;overflow:hidden;color-scheme:light}
+.bookBanner,.sheetRibbon,.formulaBar,.bookFoot,.drawerHead{display:flex;align-items:center;gap:8px}
+.bookBanner{background:#14563f;color:white;padding:10px 14px}
+.bookBanner strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bookBanner span:last-child{margin-left:auto;font-size:13px;white-space:nowrap}
+.bookIcon{font-size:24px;line-height:1}
+.sheetRibbon{background:#f3f7f4;flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid #d4dfd8}
+.callSheet .button,.callSheet input{color:#263c31!important;background:#fff!important;border:1px solid #cad8cf!important;border-radius:4px;font-size:14px;padding:4px 8px;min-width:0}
+.sheetRibbon input{width:120px}
+.formulaBar{padding:5px 10px}.formulaBar input:first-child{width:74px}.formulaBar input:last-child{flex:1}
+.bookScroll{flex:1;overflow:auto;min-height:0;outline-offset:-2px}
+.bookScroll table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;table-layout:auto}
+.inCall .bookScroll :is(td,th){position:static;border:0;border-right:1px solid #dae2dc;border-bottom:1px solid #dae2dc;background:#fff;color:#20352a;padding:5px 10px;max-width:340px;min-width:80px;height:29px;font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;text-align:left}
+.inCall .bookScroll th{background:#eaf1eb;color:#52645a;text-align:center;min-width:40px}
+.inCall .bookScroll thead th{position:sticky;top:0;z-index:2}
+.inCall .bookScroll tbody tr:first-child td{background:#e8f2e9;font-weight:650}
+.inCall .bookScroll td.picked{outline:2px solid #16885a;outline-offset:-2px}
+.bookFoot{background:#f0f5f1;padding:4px 12px;font-size:13px}
+.bookFoot strong{border-bottom:2px solid #17734c;padding:5px}.bookFoot span{margin-left:auto}
+.inCall .tiles{display:flex;overflow-x:auto;gap:8px}.inCall .tile{width:108px;height:64px;flex:none;background:#30433c}.inCall .tile label{font-size:11px;bottom:2px;left:3px}.inCall .initial{font-size:22px}
+.inCall .roomControls{grid-column:1/-1;justify-content:center;align-items:center;margin:0;gap:7px}
+.inCall .roomControls button,.drawerHead button{background:#34453e;color:white;border:0;border-radius:22px;padding:9px 15px}
+.inCall .roomControls .hangup{background:#b53b39;color:white;font-weight:650;margin-left:12px}
+.callDrawer{background:#f6f9f7;color:#243b2e;border-radius:12px;padding:16px;width:min(320px,32vw);box-sizing:border-box;overflow:auto;color-scheme:light}
+.drawerHead{justify-content:space-between}.callDrawer input,.callDrawer select{background:white;color:#20352a}.callDrawer li{margin:9px 0}
+@media(max-width:760px){dialog.inCall[open]{padding:6px}.callDrawer{position:absolute;right:6px;top:42px;bottom:100px;width:min(360px,94vw);z-index:4;box-shadow:0 8px 28px #0005}.sheetRibbon{flex-wrap:nowrap;overflow-x:auto}.sheetRibbon>*{flex:none}.inCall .roomControls button{padding:7px 10px;font-size:13px}.inCall .tile{width:84px;height:48px}.inCall .roomControls .hangup{margin-left:0}}

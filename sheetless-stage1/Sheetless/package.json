@@ -1,0 +1,36 @@
+{
+  "name": "sheetless",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sheetless spreadsheet workspace with reversible commands",
+  "scripts": {
+    "start": "node server.cjs",
+    "build": "node build.mjs",
+    "preview": "node preview.mjs",
+    "call:stage1": "node server.cjs --stage=1",
+    "call:stage2": "node server.cjs --stage=2",
+    "call:stage3": "node server.cjs --stage=3",
+    "call:local": "node build.mjs && node call-local.mjs",
+    "test": "node --test test/stage1.cjs test/collaboration.mjs test/workflows.cjs test/call-room.mjs test/business.mjs",
+    "test:business-browser": "node test/business-browser.mjs",
+    "test:call-browser": "node test/call-browser.mjs",
+    "test:excel-browser": "node test/excel-browser.mjs"
+  },
+  "dependencies": {
+    "@livekit/track-processors": "^0.8.3",
+    "@univerjs/preset-sheets-conditional-formatting": "^1.6.2",
+    "@univerjs/preset-sheets-core": "^1.6.2",
+    "@univerjs/preset-sheets-data-validation": "^1.6.2",
+    "@univerjs/preset-sheets-filter": "^1.6.2",
+    "@univerjs/preset-sheets-find-replace": "^1.6.2",
+    "@univerjs/preset-sheets-sort": "^1.6.2",
+    "@univerjs/preset-sheets-table": "^1.6.2",
+    "@univerjs/presets": "^1.6.2",
+    "esbuild": "^0.28.2",
+    "livekit-client": "^2.26.0",
+    "livekit-server-sdk": "^2.20.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

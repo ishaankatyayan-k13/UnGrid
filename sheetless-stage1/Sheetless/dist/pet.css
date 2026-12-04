@@ -1,0 +1,15 @@
+#petPanel[hidden],#petLaunch[hidden]{display:none}
+#petLaunch,#petPanel{position:fixed;right:18px;bottom:70px;z-index:12;color:#173d2e;font:14px/1.45 "Segoe UI",sans-serif}
+#petLaunch{display:flex;align-items:center;gap:8px;background:#174f37;color:white;border:1px solid #498063;border-radius:30px;padding:5px 15px 5px 5px;box-shadow:0 3px 12px #123a332e;font-weight:650}
+.pipFace{display:inline-grid;place-items:center;width:37px;height:37px;background:#f5e6ae;border-radius:50%;font-size:24px;line-height:1}
+#petLaunch:hover .pipFace{transform:rotate(-8deg)}
+#petPanel{background:#fff;border:1px solid #adc6b6;border-radius:15px;box-shadow:0 10px 40px #16392240;width:min(350px,calc(100vw - 24px));height:min(460px,calc(100dvh - 95px));display:flex;flex-direction:column;overflow:hidden}
+.pipHead,#petForm>div{display:flex;align-items:center;gap:9px}.pipHead{padding:12px 15px;background:#edf5ed;border-bottom:1px solid #d7e5d8}.pipHead small{display:block;color:#526957}.pipHead strong{font-size:17px}.pipHead button{margin-left:auto;background:none;border:0;font-size:23px;color:#234d37}
+#petLog{padding:13px;overflow:auto;flex:1;min-height:0}
+#petLog p{margin:0 25px 10px 0;padding:9px 11px;background:#f0f5ef;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#petLog .user{margin:0 0 10px 25px;background:#dcf0e2}
+#petForm{display:block;margin:0;border:0;border-top:1px solid #d7e5d8;padding:10px 13px;background:#fff;border-radius:0}
+#petForm label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}#petForm input{flex:none}
+#petQuestion{display:block;resize:none;min-height:50px;width:100%;margin:7px 0;padding:7px;background:white;color:#173d2e;border:1px solid #a8bdac}
+#petSend{margin-left:auto;flex:none;background:#20623e;border:0;border-radius:6px;color:#fff;padding:6px 12px}
+#petStatus{font-size:12px}#petLaunch:focus-visible,#petPanel :focus-visible{outline:3px solid #b47720;outline-offset:1px}

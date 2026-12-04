@@ -1,0 +1,134 @@
+.field, .line input, select {
+  display: block;
+  border: 1px solid #9bafa4;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: var(--surface, #ffffff);
+  color: inherit;
+  min-width: 0;
+}
+.choiceList {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+.choiceList button {
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.line input { flex: 1; }
+.line textarea { width: 100%; }
+
+.roomFrame {
+  background: #102921;
+  color: #f0f7ef;
+  border-radius: 12px;
+  padding: 16px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+}
+.tile {
+  background: #224737;
+  border: 1px solid #41644e;
+  border-radius: 9px;
+  aspect-ratio: 16/10;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.tile .initial { font-size: 34px; color: #d2e7c9; }
+.tile video {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  inset: 0;
+}
+.tile video:not([src]) { background: transparent; }
+.tile label {
+  position: absolute;
+  bottom: 8px;
+  left: 9px;
+  color: #ffffff;
+  background: #102921da;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  margin: 0;
+}
+.roomFrame .line { margin-bottom: 0; }
+.chatlog { max-height: 170px; overflow: auto; }
+.chatlog p {
+  padding: 5px 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.annotation {
+  background: #f1f4da;
+  color: #364421;
+  border-left: 3px solid #9aab44;
+  padding: 9px 12px;
+  margin: 12px 0;
+  border-radius: 4px;
+}
+.roomControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0;
+}
+.roomControls button { white-space: normal; }
+.roomMeta { font-size: 14px; }
+
+html[data-font=serif] body {
+  font-family: Georgia, "Times New Roman", serif;
+}
+html[data-theme=midnight] {
+  color-scheme: dark;
+  --surface: #1f2e30;
+  --paper: #192628;
+  --pale: #223436;
+  --line: #3c544b;
+  --ink: #d5efdd;
+}
+html[data-theme=midnight] body {
+  background: var(--paper);
+  color: #e3efea;
+}
+html[data-theme=midnight] :is(dialog, .button, .close, .field, select, textarea) {
+  background: var(--surface);
+  color: #e4eee7;
+  border-color: #4b655a;
+}
+html[data-theme=midnight] .button:hover:not(:disabled),
+html[data-theme=midnight] .close:hover:not(:disabled) {
+  background: #2b403c;
+}
+html[data-theme=midnight] .primary {
+  background: #23744f;
+  border-color: #2c8a60;
+  color: #ffffff;
+}
+html[data-theme=midnight] .primary:hover:not(:disabled) {
+  background: #2b8a60;
+}
+html[data-theme=midnight] :is(.type, .log small) { color: #b2cbbe; }
+html[data-theme=midnight] .pill { background: #1e4b36; color: #b9f0cd; }
+html[data-theme=midnight] .pill.pending { background: #4c3b16; color: #f6d58e; }
+html[data-theme=midnight] .pill.refunded { background: #4a273c; color: #f1bfd8; }
+html[data-theme=midnight] .err { color: #ff9c8e; }
+html[data-theme=midnight] input::placeholder,
+html[data-theme=midnight] textarea::placeholder { color: #9cb6aa; }

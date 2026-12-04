@@ -1,0 +1,278 @@
+﻿{
+ "quality": 0.9966688874083944,
+ "issues": [
+  {
+   "sheet": "Orders",
+   "row": 715,
+   "issue": "Invalid Shipping_Cost"
+  },
+  {
+   "sheet": "Orders",
+   "row": 822,
+   "issue": "Duplicate Order_ID (all copies held)"
+  },
+  {
+   "sheet": "Orders",
+   "row": 917,
+   "issue": "Unmatched SKU or missing valid product cost"
+  },
+  {
+   "sheet": "Orders",
+   "row": 1124,
+   "issue": "Invalid Selling_Price"
+  },
+  {
+   "sheet": "Orders",
+   "row": 1502,
+   "issue": "Duplicate Order_ID (all copies held)"
+  }
+ ],
+ "v": {
+  "gross": 1911568,
+  "net": 1569365,
+  "cogs": 930146,
+  "cost": 196791,
+  "gp": 639219,
+  "cm": 442428,
+  "margin": 0.4073106001471933,
+  "orders": 1460,
+  "customers": 300,
+  "repeat": 0.97,
+  "aov": 1074.9075342465753,
+  "returnRate": 0.11027397260273973,
+  "refund": 272123,
+  "units": 1587,
+  "frequency": 4.866666666666666,
+  "ltv": 2130.73
+ },
+ "profit": -79452,
+ "winning": {
+  "name": "SK118",
+  "gross": 104497,
+  "net": 92799,
+  "cogs": 46664,
+  "cost": 8963,
+  "gp": 46135,
+  "cm": 37172,
+  "margin": 0.49714975376889836,
+  "orders": 69,
+  "customers": 59,
+  "repeat": 0.1694915254237288,
+  "aov": 1344.9130434782608,
+  "returnRate": 0.07246376811594203,
+  "refund": 8418,
+  "units": 76,
+  "frequency": 1.1694915254237288,
+  "ltv": 781.9491525423729,
+  "label": "Ceramic Mug"
+ },
+ "losing": {
+  "name": "SK101",
+  "gross": 560670,
+  "net": 366899,
+  "cogs": 358020,
+  "cost": 56046,
+  "gp": 8879,
+  "cm": -47167,
+  "margin": 0.024200120469120928,
+  "orders": 270,
+  "customers": 181,
+  "repeat": 0.3867403314917127,
+  "aov": 1358.8851851851853,
+  "returnRate": 0.31851851851851853,
+  "refund": 181031,
+  "units": 221,
+  "frequency": 1.4917127071823204,
+  "ltv": 49.05524861878453,
+  "label": "Canvas Weekender"
+ },
+ "channels": [
+  {
+   "gross": 464680,
+   "net": 375754,
+   "cogs": 219048,
+   "cost": 39002,
+   "gp": 156706,
+   "cm": 117704,
+   "margin": 0.4170441299360752,
+   "orders": 358,
+   "customers": 204,
+   "repeat": 0.4803921568627451,
+   "aov": 1049.5921787709497,
+   "returnRate": 0.12011173184357542,
+   "refund": 71971,
+   "units": 385,
+   "frequency": 1.7549019607843137,
+   "ltv": 768.1666666666666,
+   "sp": 0,
+   "profit": 117704,
+   "name": "Organic"
+  },
+  {
+   "gross": 495015,
+   "net": 415889,
+   "cogs": 249641,
+   "cost": 79024,
+   "gp": 166248,
+   "cm": 87224,
+   "margin": 0.39974127711961605,
+   "orders": 379,
+   "customers": 213,
+   "repeat": 0.48826291079812206,
+   "aov": 1097.3324538258576,
+   "returnRate": 0.10290237467018469,
+   "refund": 60351,
+   "units": 417,
+   "frequency": 1.7793427230046948,
+   "ltv": 780.5070422535211,
+   "sp": 21600,
+   "profit": 65624,
+   "name": "Marketplace"
+  },
+  {
+   "gross": 487522,
+   "net": 395702,
+   "cogs": 236760,
+   "cost": 40070,
+   "gp": 158942,
+   "cm": 118872,
+   "margin": 0.4016709544050826,
+   "orders": 366,
+   "customers": 210,
+   "repeat": 0.42857142857142855,
+   "aov": 1081.1530054644809,
+   "returnRate": 0.11475409836065574,
+   "refund": 74480,
+   "units": 394,
+   "frequency": 1.7428571428571429,
+   "ltv": 756.8666666666667,
+   "sp": 74400,
+   "profit": 44472,
+   "name": "Google Ads"
+  },
+  {
+   "gross": 464351,
+   "net": 382020,
+   "cogs": 224697,
+   "cost": 38695,
+   "gp": 157323,
+   "cm": 118628,
+   "margin": 0.41181875294487197,
+   "orders": 357,
+   "customers": 209,
+   "repeat": 0.430622009569378,
+   "aov": 1070.0840336134454,
+   "returnRate": 0.10364145658263306,
+   "refund": 65321,
+   "units": 391,
+   "frequency": 1.708133971291866,
+   "ltv": 752.7416267942584,
+   "sp": 368280,
+   "profit": -249652,
+   "name": "Instagram Ads"
+  }
+ ],
+ "dead": [
+  {
+   "SKU": "SK120",
+   "Product_Name": "Archive Satchel",
+   "Category": "Office",
+   "Unit_COGS": 668,
+   "Current_Stock": 410,
+   "Reorder_Level": 18,
+   "Supplier_Lead_Time_Days": 10,
+   "avg": 0,
+   "cover": null,
+   "dead": true,
+   "locked": 273880,
+   "reorder": 0
+  }
+ ],
+ "short": [],
+ "cash": [
+  {
+   "key": "2025-12",
+   "balance": -18815,
+   "profit": 4354,
+   "flow": -28815,
+   "net": 137536
+  },
+  {
+   "key": "2026-01",
+   "balance": -25909,
+   "profit": 258,
+   "flow": -7094,
+   "net": 161782
+  },
+  {
+   "key": "2026-02",
+   "balance": -26057,
+   "profit": -7775,
+   "flow": -148,
+   "net": 111830
+  },
+  {
+   "key": "2026-03",
+   "balance": -33716,
+   "profit": -6953,
+   "flow": -7659,
+   "net": 126642
+  },
+  {
+   "key": "2026-04",
+   "balance": -40891,
+   "profit": -5023,
+   "flow": -7175,
+   "net": 129550
+  },
+  {
+   "key": "2026-05",
+   "balance": -34070,
+   "profit": 684,
+   "flow": 6821,
+   "net": 131546
+  },
+  {
+   "key": "2026-06",
+   "balance": -56894,
+   "profit": -8296,
+   "flow": -22824,
+   "net": 149800
+  },
+  {
+   "key": "2026-07",
+   "balance": -58510,
+   "profit": -5847,
+   "flow": -1616,
+   "net": 145876
+  },
+  {
+   "key": "2026-08",
+   "balance": -71456,
+   "profit": -7793,
+   "flow": -12946,
+   "net": 126478
+  },
+  {
+   "key": "2026-09",
+   "balance": -69663,
+   "profit": -11960,
+   "flow": 1793,
+   "net": 117755
+  },
+  {
+   "key": "2026-10",
+   "balance": -89871,
+   "profit": -15821,
+   "flow": -20208,
+   "net": 121083
+  },
+  {
+   "key": "2026-11",
+   "balance": -96047,
+   "profit": -15280,
+   "flow": -6176,
+   "net": 109487
+  }
+ ]
+}

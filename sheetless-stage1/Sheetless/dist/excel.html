@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Excel workbook · Sheetless</title>
+    <link rel="stylesheet" href="excel-editor.css" />
+    <style>
+      body {
+        margin: 0;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: #fbfcfa;
+        color: #18392b;
+        font: 14px/1.45 system-ui;
+      }
+      #excel {
+        min-height: 0;
+        flex: 1;
+        position: relative;
+      }
+      #tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: #143c2e;
+        color: white;
+        padding: 8px 14px;
+      }
+      #tools strong {
+        margin-right: auto;
+      }
+      #tools button,
+      #reference button,
+      dialog input,
+      dialog select,
+      #help button {
+        font: inherit;
+        border: 1px solid #b7c8bc;
+        border-radius: 5px;
+        padding: 6px 9px;
+        background: #fff;
+        color: #1b3e30;
+        cursor: pointer;
+      }
+      #msg:empty {
+        display: none;
+      }
+      #msg {
+        margin: 0;
+        padding: 6px 14px;
+        background: #fff2ce;
+      }
+      dialog {
+        box-sizing: border-box;
+        width: min(850px, 94vw);
+        max-height: 85dvh;
+        border: 1px solid #a6b9ab;
+        border-radius: 12px;
+        padding: 20px;
+        color: #173629;
+        background: white;
+      }
+      dialog::backdrop {
+        background: #10241c75;
+      }
+      dialog header,
+      .filters,
+      .apply {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      dialog h2 {
+        margin: 0 auto 10px 0;
+      }
+      .filters input,
+      .apply input {
+        flex: 1;
+      }
+      .formulaScroll {
+        overflow: auto;
+        max-height: 42dvh;
+        margin: 10px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #d9e2db;
+        padding: 7px;
+        text-align: left;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: #eef5ee;
+      }
+      td code {
+        overflow-wrap: anywhere;
+      }
+      #help dt {
+        font-weight: 650;
+        margin-top: 10px;
+      }
+      #help dd {
+        margin: 2px 0;
+      }
+      #tools button:focus-visible,
+      dialog :focus-visible {
+        outline: 3px solid #f3a94a;
+      }
+    </style>
+  </head>
+  <body>
+    <nav inert id="tools" aria-label="Workbook actions">
+      <strong>Sheetless · Excel workbook</strong
+      ><button id="commandsButton">Commands</button
+      ><button id="referenceButton">Formula table</button
+      ><button id="charts">Charts</button
+      ><button id="basics">Excel basics</button
+      ><button id="importFile">Open XLSX</button
+      ><input hidden id="file" type="file" accept=".xlsx" /><button
+        id="exportFile"
+      >
+        Download XLSX</button
+      ><button id="back">Apply &amp; return</button
+      ><button id="discard">Cancel</button>
+    </nav>
+    <p id="msg" role="status"></p>
+    <main id="excel" aria-label="Workbook"></main>
+    <dialog id="reference">
+      <header>
+        <h2>Formula table</h2>
+        <button data-close>Close</button>
+      </header>
+      <div class="filters">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search by function or purpose"
+          aria-label="Search formulas"
+        /><select id="category" aria-label="Function category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <p id="count" role="status"></p>
+      <div class="formulaScroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>Syntax</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody id="functions"></tbody>
+        </table>
+      </div>
+      <label for="expression" id="target">Formula</label>
+      <div class="apply">
+        <input
+          id="expression"
+          placeholder="=SUM(A2:A10)"
+          autocomplete="off"
+        /><button id="insert">Apply formula</button>
+      </div>
+      <p id="formulaError" role="status"></p>
+    </dialog>
+    <dialog id="help">
+      <header>
+        <h2>Excel basics</h2>
+        <button data-close>Close</button>
+      </header>
+      <dl>
+        <dt>Cells and ranges</dt>
+        <dd>
+          A1 is the first cell. Select A1:C4 to work with a rectangle. The first
+          row in the Sheetless workspace contains column names.
+        </dd>
+        <dt>Enter and edit</dt>
+        <dd>
+          Type a value and press Enter. Double-click a cell to edit it. Use Tab
+          to move right and Shift+Tab to move left.
+        </dd>
+        <dt>Formulas</dt>
+        <dd>
+          Start with =. Try =2+3*4, =SUM(B2:B10), or
+          =IF(C2&gt;100,"High","Low"). A relative reference like B2 moves when
+          copied. $B$2 stays fixed.
+        </dd>
+        <dt>Format cells</dt>
+        <dd>
+          Select cells and use the toolbar for fonts, borders, fill, alignment,
+          wrapping, decimal places, currency, and percentages. Enter 0.25 and
+          apply percent format to display 25%.
+        </dd>
+        <dt>Rows, columns, and sheets</dt>
+        <dd>
+          Right-click a row or column heading to insert, delete, resize, or hide
+          it. Use the sheet tabs to add and rename worksheets. Drag the fill
+          handle to extend a series or copy a formula.
+        </dd>
+        <dt>Work with a list</dt>
+        <dd>
+          Give each column a heading. Select the list and use the ribbon to
+          create a table, sort or filter records, set a validation rule, or
+          highlight cells with conditional formatting.
+        </dd>
+        <dt>Keyboard shortcuts</dt>
+        <dd>
+          Ctrl+C copies, Ctrl+X cuts, Ctrl+V pastes, Ctrl+Z undoes, and Ctrl+F
+          finds. Use the formula bar to inspect the selected cell.
+        </dd>
+        <dt>Save your work</dt>
+        <dd>
+          Apply &amp; return keeps every sheet and sends the active sheet’s
+          values to the workspace. Save under Projects to reopen the full
+          workbook later. Download XLSX to take the cells and formulas into
+          Excel.
+        </dd>
+      </dl>
+      <p>
+        <a
+          href="https://support.microsoft.com/en-us/excel/excel-functions-alphabetical"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Microsoft function reference</a
+        >
+        ·
+        <a
+          href="https://support.microsoft.com/en-us/accessibility/excel/keyboard-shortcuts-in-excel"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Excel keyboard shortcut reference</a
+        >
+      </p>
+    </dialog>
+    <dialog id="commands">
+      <header>
+        <h2>Workbook commands</h2>
+        <button data-close>Close</button>
+      </header>
+      <input
+        id="commandSearch"
+        type="search"
+        placeholder="Find a command"
+        aria-label="Find a command"
+      />
+      <div class="formulaScroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Group</th>
+            </tr>
+          </thead>
+          <tbody id="commandList"></tbody>
+        </table>
+      </div>
+    </dialog>
+    <dialog id="chartDialog">
+      <header>
+        <h2>Charts</h2>
+        <button data-close>Close</button>
+      </header>
+      <select aria-label="Saved chart"></select>
+      <select id="chartType" aria-label="Chart type">
+        <option>Column</option>
+        <option>Line</option>
+      </select>
+      <button id="newChart">Chart selected range</button>
+      <p><output role="status"></output></p>
+      <canvas
+        width="760"
+        height="340"
+        style="max-width: 100%"
+        role="img"
+        hidden
+      ></canvas>
+      <p>
+        <button id="chartPng">Download PNG</button>
+        <button id="dropChart">Delete chart</button>
+      </p>
+    </dialog>
+    <script src="excel-editor.js" defer></script>
+  </body>
+</html>

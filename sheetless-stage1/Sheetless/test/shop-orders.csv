@@ -1,0 +1,4 @@
+Order ID,Customer,Region,Amount,Note
+0001,"  Olive, Ltd  ",North,0.10,=1+2
+0002,"Olive, Ltd",North,0.20,Counter sale
+0003,Cedar Goods,South,12.50,Delivery
