@@ -1,0 +1,21 @@
+{
+  "name": "ungrid",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "predev": "node scripts/prepare-workspace.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/prepare-workspace.mjs",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "dependencies": {
+    "livekit-server-sdk": "2.20.1",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

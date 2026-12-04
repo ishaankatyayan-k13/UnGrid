@@ -521,7 +521,7 @@ export function createCalls({ db, env = process.env, stage = 3 }) {
     }
   }, 60000);
   cleanup.unref();
-  return async function handle(req, res, user) {
+  return async function handle(req, res, user, origin = env.SHEETLESS_PUBLIC_ORIGIN || "http://" + req.headers.host) {
     const url = new URL(req.url, "http://localhost");
     const send = (value) => {
       res.writeHead(200, {
@@ -533,7 +533,7 @@ export function createCalls({ db, env = process.env, stage = 3 }) {
     try {
       if (
         req.headers.origin &&
-        req.headers.origin !== (env.SHEETLESS_PUBLIC_ORIGIN || "http://" + req.headers.host)
+        req.headers.origin !== origin
       )
         fail("Origin rejected.", 403);
       if (req.method === "GET" && url.pathname === "/call/events") {

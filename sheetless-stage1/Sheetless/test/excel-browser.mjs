@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { chromium } from "playwright-core";
 
 const port = 4438,
-  base = "http://127.0.0.1:" + port;
-const child = spawn(process.execPath, ["preview.mjs"], {
+  base = process.env.SHEETLESS_TEST_URL || "http://127.0.0.1:" + port;
+const child = process.env.SHEETLESS_TEST_URL ? null : spawn(process.execPath, ["preview.mjs"], {
   windowsHide: true,
   stdio: "ignore",
   env: {
@@ -153,5 +153,5 @@ try {
   }
 } finally {
   await browser?.close();
-  child.kill();
+  child?.kill();
 }
